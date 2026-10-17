@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-10-17T10:56:30Z",
+  "dataset_name": "Enterprise RAG Evaluation Benchmark v1.0",
+  "documents_processed": {
+    "total_ingested": 4,
+    "total_failed": 0,
+    "total_chunks": 9,
+    "format_breakdown": {
+      "TXT": 3,
+      "CSV": 1
+    },
+    "throughput_docs_per_sec": 4000.0
+  },
+  "retrieval_precision": {
+    "queries_evaluated": 8,
+    "precision_at_1": 62.5,
+    "precision_at_3": 33.33,
+    "precision_at_5": 20.0,
+    "mrr": 0.8125,
+    "recall_at_5": 100.0,
+    "hit_rate": 100.0
+  },
+  "citation_accuracy": {
+    "total_citations": 8,
+    "citation_precision": 100.0,
+    "citation_recall": 100.0,
+    "citation_f1": 100.0,
+    "snippet_groundedness": 100.0,
+    "hallucination_suppression": 100.0
+  },
+  "api_response_time_ms": {
+    "iterations": 25,
+    "min": 1.2,
+    "mean": 1.58,
+    "median_p50": 1.6,
+    "p90": 2.0,
+    "p95": 2.0,
+    "p99": 2.0,
+    "max": 2.0
+  }
+}

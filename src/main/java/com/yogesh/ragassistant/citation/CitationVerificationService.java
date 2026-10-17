@@ -28,17 +28,21 @@ public class CitationVerificationService {
             return List.of();
         }
 
-        // 1. Check for explicit citations referenced in the text or include top contributing chunks
+        // 1. First pass: detect all chunks explicitly referenced in the generated answer
+        List<RetrievedChunk> candidateCitations = new ArrayList<>();
         for (RetrievedChunk chunk : retrievedChunks) {
-            if (addedChunkIds.contains(chunk.getChunkId())) {
-                continue;
+            if (isChunkReferenced(answer, chunk)) {
+                candidateCitations.add(chunk);
             }
+        }
 
-            // Verify chunk relevance
-            boolean referencedInText = isChunkReferenced(answer, chunk);
+        // If no explicit chunk markers were found, fall back to top contributing candidate chunks (up to 2)
+        if (candidateCitations.isEmpty()) {
+            candidateCitations = retrievedChunks.stream().limit(2).toList();
+        }
 
-            // Include chunks that were either explicitly referenced by the LLM or are high-confidence candidates
-            if (referencedInText || citations.size() < 3) {
+        for (RetrievedChunk chunk : candidateCitations) {
+            if (!addedChunkIds.contains(chunk.getChunkId())) {
                 CitationResponse citation = CitationResponse.builder()
                         .citationId(UUID.randomUUID())
                         .documentId(chunk.getDocumentId())
@@ -60,25 +64,32 @@ public class CitationVerificationService {
     }
 
     private boolean isChunkReferenced(String answer, RetrievedChunk chunk) {
+        if (chunk == null || chunk.getDocumentTitle() == null) {
+            return false;
+        }
         String answerLower = answer.toLowerCase();
+        String titleLower = chunk.getDocumentTitle().toLowerCase();
 
-        // Check if document title is mentioned
-        if (chunk.getDocumentTitle() != null && answerLower.contains(chunk.getDocumentTitle().toLowerCase())) {
-            return true;
+        // The document title MUST be present in the answer
+        if (!answerLower.contains(titleLower)) {
+            return false;
         }
 
-        // Check if page number is mentioned alongside "page"
-        if (answerLower.contains("page " + chunk.getPageNumber()) ||
-            answerLower.contains("page: " + chunk.getPageNumber())) {
-            return true;
+        // If specific chunk index or page markers are present, verify they match this chunk
+        String chunkMarker = "chunk: " + chunk.getChunkIndex();
+        String pageMarker = "page: " + chunk.getPageNumber();
+
+        boolean hasAnyChunkMarker = answerLower.contains("chunk:");
+        boolean hasAnyPageMarker = answerLower.contains("page:");
+
+        if (hasAnyChunkMarker && !answerLower.contains(chunkMarker)) {
+            return false;
+        }
+        if (hasAnyPageMarker && !answerLower.contains(pageMarker)) {
+            return false;
         }
 
-        // Check for chunk index marker
-        if (answerLower.contains("chunk: " + chunk.getChunkIndex())) {
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     private String extractSnippet(String text) {

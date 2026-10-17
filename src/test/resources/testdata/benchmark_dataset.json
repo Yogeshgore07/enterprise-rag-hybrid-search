@@ -1,0 +1,126 @@
+{
+  "dataset_name": "Enterprise RAG Evaluation Benchmark v1.0",
+  "description": "Benchmark dataset for testing Retrieval Precision, Citation Accuracy, Document Ingestion, and Response Time.",
+  "documents": [
+    {
+      "id": "doc-sec-01",
+      "title": "Enterprise Information Security Policy",
+      "filename": "security_policy.txt",
+      "file_type": "TXT",
+      "content": "Enterprise Information Security Policy\nSection 1: Data Classification & Protection\nAll corporate data is classified into four tiers: Public, Internal, Confidential, and Restricted. Confidential and Restricted data must be encrypted at rest using AES-256 and in transit using TLS 1.3.\n\nSection 2: Authentication & Password Standards\nAll employees must use multi-factor authentication (MFA) via hardware security keys or authenticator apps. Passwords must be at least 16 characters in length and rotated every 90 days.\n\nSection 3: Incident Response & SLA\nSecurity incidents must be reported immediately to the SOC team. Incident response SLA thresholds are strictly defined: Critical severity incidents require initial triage within 15 minutes and containment within 1 hour. High severity incidents require containment within 4 hours. Medium severity incidents require resolution within 24 hours."
+    },
+    {
+      "id": "doc-arch-02",
+      "title": "Hybrid Search Architecture Specification",
+      "filename": "architecture_rfc.txt",
+      "file_type": "TXT",
+      "content": "Hybrid Search Architecture Specification RFC-402\nSection 1: Vector Search Pipeline\nVector similarity search is implemented using PostgreSQL 16 with the pgvector extension. Embeddings are stored in VECTOR(1536) columns with an HNSW index using vector_cosine_ops. Vector similarity score is calculated as 1 minus cosine distance.\n\nSection 2: Keyword Search Pipeline\nKeyword search leverages PostgreSQL Full-Text Search with TSVECTOR columns and GIN indexing. Queries are processed using plainto_tsquery with the english dictionary, and ranked using the ts_rank_cd cover density algorithm.\n\nSection 3: Hybrid Fusion & Score Normalization\nCandidate results from semantic search and keyword search are normalized using Min-Max scaling to a range of 0.0 to 1.0. The final hybrid score is computed as (0.6 * SemanticScore) + (0.4 * KeywordScore). Deduplication is performed across chunk IDs, preserving the highest ranking candidates."
+    },
+    {
+      "id": "doc-hr-03",
+      "title": "Employee Benefits and Leave Policy",
+      "filename": "employee_benefits.csv",
+      "file_type": "CSV",
+      "content": "Role,Annual_PTO_Days,Remote_Stipend_USD,Health_Tier,Parental_Leave_Weeks\nSoftware Engineer,25,1200,Platinum,16\nEngineering Manager,28,1500,Platinum,18\nProduct Manager,25,1200,Gold,16\nData Scientist,25,1200,Platinum,16\nSales Executive,20,800,Silver,12"
+    },
+    {
+      "id": "doc-fin-04",
+      "title": "Q3 Financial Performance and Cloud Infrastructure Spend",
+      "filename": "q3_financial_report.txt",
+      "file_type": "TXT",
+      "content": "Q3 Financial Performance and Cloud Infrastructure Spend\nSection 1: Revenue & Operating Margin\nIn Q3 2026, total enterprise recurring revenue reached $48.5 million, representing a 22% year-over-year growth. Operating margin expanded to 28.4% due to automated cloud optimization strategies.\n\nSection 2: Infrastructure Cost Allocation\nTotal cloud infrastructure expenditure was $3.2 million for the quarter. AWS infrastructure represented 62% ($1.98M), Supabase managed database services represented 18% ($576K), and Groq LLM inference compute represented 20% ($640K). Cost per active user query was reduced to $0.0018."
+    }
+  ],
+  "queries": [
+    {
+      "id": "q1",
+      "query": "What is the incident response containment time for Critical severity security incidents?",
+      "expected_document_title": "Enterprise Information Security Policy",
+      "expected_document_id": "doc-sec-01",
+      "expected_key_facts": ["1 hour", "containment within 1 hour", "15 minutes"],
+      "expected_snippet_excerpt": "Critical severity incidents require initial triage within 15 minutes and containment within 1 hour.",
+      "is_answerable": true
+    },
+    {
+      "id": "q2",
+      "query": "What encryption standard is required for data at rest and in transit?",
+      "expected_document_title": "Enterprise Information Security Policy",
+      "expected_document_id": "doc-sec-01",
+      "expected_key_facts": ["AES-256", "TLS 1.3"],
+      "expected_snippet_excerpt": "encrypted at rest using AES-256 and in transit using TLS 1.3",
+      "is_answerable": true
+    },
+    {
+      "id": "q3",
+      "query": "How is the hybrid score calculated between semantic and keyword search?",
+      "expected_document_title": "Hybrid Search Architecture Specification",
+      "expected_document_id": "doc-arch-02",
+      "expected_key_facts": ["0.6", "0.4", "Min-Max scaling", "SemanticScore", "KeywordScore"],
+      "expected_snippet_excerpt": "final hybrid score is computed as (0.6 * SemanticScore) + (0.4 * KeywordScore)",
+      "is_answerable": true
+    },
+    {
+      "id": "q4",
+      "query": "Which PostgreSQL index type and operator class are used for vector similarity?",
+      "expected_document_title": "Hybrid Search Architecture Specification",
+      "expected_document_id": "doc-arch-02",
+      "expected_key_facts": ["HNSW", "vector_cosine_ops", "VECTOR(1536)"],
+      "expected_snippet_excerpt": "VECTOR(1536) columns with an HNSW index using vector_cosine_ops",
+      "is_answerable": true
+    },
+    {
+      "id": "q5",
+      "query": "What is the annual PTO allowance and remote stipend for an Engineering Manager?",
+      "expected_document_title": "Employee Benefits and Leave Policy",
+      "expected_document_id": "doc-hr-03",
+      "expected_key_facts": ["28", "1500", "Platinum"],
+      "expected_snippet_excerpt": "Role: Engineering Manager, Annual_PTO_Days: 28, Remote_Stipend_USD: 1500",
+      "is_answerable": true
+    },
+    {
+      "id": "q6",
+      "query": "How much was spent on Groq LLM inference compute in Q3?",
+      "expected_document_title": "Q3 Financial Performance and Cloud Infrastructure Spend",
+      "expected_document_id": "doc-fin-04",
+      "expected_key_facts": ["$640K", "20%", "Groq LLM inference compute"],
+      "expected_snippet_excerpt": "Groq LLM inference compute represented 20% ($640K)",
+      "is_answerable": true
+    },
+    {
+      "id": "q7",
+      "query": "What was the enterprise recurring revenue and growth rate in Q3?",
+      "expected_document_title": "Q3 Financial Performance and Cloud Infrastructure Spend",
+      "expected_document_id": "doc-fin-04",
+      "expected_key_facts": ["$48.5 million", "22%"],
+      "expected_snippet_excerpt": "total enterprise recurring revenue reached $48.5 million, representing a 22% year-over-year growth",
+      "is_answerable": true
+    },
+    {
+      "id": "q8",
+      "query": "What are the password length and rotation requirements?",
+      "expected_document_title": "Enterprise Information Security Policy",
+      "expected_document_id": "doc-sec-01",
+      "expected_key_facts": ["16 characters", "90 days"],
+      "expected_snippet_excerpt": "Passwords must be at least 16 characters in length and rotated every 90 days",
+      "is_answerable": true
+    },
+    {
+      "id": "q9",
+      "query": "What is the orbital period and gravitational acceleration on Mars?",
+      "expected_document_title": null,
+      "expected_document_id": null,
+      "expected_key_facts": [],
+      "expected_snippet_excerpt": null,
+      "is_answerable": false
+    },
+    {
+      "id": "q10",
+      "query": "Who won the 1994 FIFA World Cup in Pasadena?",
+      "expected_document_title": null,
+      "expected_document_id": null,
+      "expected_key_facts": [],
+      "expected_snippet_excerpt": null,
+      "is_answerable": false
+    }
+  ]
+}

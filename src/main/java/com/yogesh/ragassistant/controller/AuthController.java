@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@Tag(name = "Authentication", description = "Endpoints for user registration and JWT authentication")
+@Tag(name = "Authentication", description = "Endpoints for user registration ")
 public class AuthController {
 
     private final AuthService authService;
