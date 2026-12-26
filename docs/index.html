@@ -28,6 +28,7 @@
         <a href="https://enterprise-rag-hybrid-search-1.onrender.com" target="_blank" rel="noopener" class="btn-terracotta js-render-link">Live Render Demo ↗</a>
       </div>
     </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
   </header>
 
   <!-- BAND 1: HERO (Deep Navy) -->
@@ -381,22 +382,22 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
 
       <div class="metric-quad">
         <div class="quad-cell">
-          <span class="quad-num">100.0%</span>
+          <span class="quad-num js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span>
           <h3 class="serif-sub">Precision @ 1 &amp; Recall @ 5</h3>
           <p>8 / 8 answerable queries hit the gold document at Rank #1 (up from 62.5% P@1 before 400-word section-aware chunking).</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num">1.0000</span>
+          <span class="quad-num js-counter" data-target="1.0000" data-decimals="4" data-suffix="">1.0000</span>
           <h3 class="serif-sub">Mean Reciprocal Rank (MRR)</h3>
           <p>Improved from 0.8125 to 1.0000 after isolating section headings and removing cross-section chunk bleed.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num">100.0%</span>
+          <span class="quad-num js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span>
           <h3 class="serif-sub">Citation Precision &amp; Hallucination Guard</h3>
           <p>8 / 8 citations verified against source chunks and 2 / 2 out-of-scope queries (Mars orbit, 1994 World Cup) suppressed.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num">1.10 ms · 23.3 docs/s</span>
+          <span class="quad-num"><span class="js-counter" data-target="1.10" data-decimals="2" data-suffix=" ms">1.10 ms</span> · <span class="js-counter" data-target="23.3" data-decimals="1" data-suffix=" docs/s">23.3 docs/s</span></span>
           <h3 class="serif-sub">In-Process Pipeline Speed (50 Queries)</h3>
           <p>P50: 1 ms · P95/P99: 2 ms — Hybrid Retrieval 0.44 ms (40%), CI Mock LLM 0.40 ms (36%), Embed 0.14 ms (13%), Citation Verify 0.12 ms (11%).</p>
         </div>
@@ -537,6 +538,10 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
     </div>
   </footer>
 
+  <!-- Modern Motion Libraries: GSAP 3 + ScrollTrigger + Lenis Smooth Scroll -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
   <script src="demo.js"></script>
 </body>
 </html>

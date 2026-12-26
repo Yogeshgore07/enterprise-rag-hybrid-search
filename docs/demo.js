@@ -174,19 +174,165 @@ function runSandbox(query) {
     </div>
     <div class="sb-answer">${answerHtml}</div>
     <div class="sb-evidence-grid">${evHtml}</div>`;
+
+  if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.fromTo(
+      out.querySelectorAll(".sb-status, .sb-answer, .sb-ev-card"),
+      { y: 12, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.38, stagger: 0.06, ease: "power2.out" }
+    );
+  }
+}
+
+function initModernMotion() {
+  if (!window.gsap || !window.ScrollTrigger) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  // 1. Lenis Smooth Scroll synced with GSAP ScrollTrigger
+  if (window.Lenis) {
+    const lenis = new Lenis({ duration: 1.05, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add(time => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    // Smooth anchor navigation
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+      link.addEventListener("click", e => {
+        const target = document.querySelector(link.getAttribute("href"));
+        if (target) {
+          e.preventDefault();
+          lenis.scrollTo(target, { offset: -64 });
+        }
+      });
+    });
+  }
+
+  // 2. Top Reading Progress Hairline
+  const progressBar = document.getElementById("scrollProgress");
+  if (progressBar) {
+    gsap.to(progressBar, {
+      scaleX: 1,
+      ease: "none",
+      scrollTrigger: { trigger: document.body, start: "top top", end: "bottom bottom", scrub: 0.15 }
+    });
+  }
+
+  // 3. Hero Editorial Stagger + Floating SVG Art
+  gsap.from(".hero-copy > *", {
+    y: 22,
+    opacity: 0,
+    duration: 0.72,
+    stagger: 0.09,
+    ease: "power3.out",
+    clearProps: "transform"
+  });
+  gsap.from(".hero-art", {
+    x: 24,
+    opacity: 0,
+    duration: 0.85,
+    delay: 0.18,
+    ease: "power3.out"
+  });
+  gsap.to(".hero-art svg", {
+    y: -7,
+    duration: 3.2,
+    repeat: -1,
+    yoyo: true,
+    ease: "sine.inOut"
+  });
+
+  // 4. 5-Step Pipeline Choreography + Terracotta Line Draw
+  gsap.from(".five-steps .step-col", {
+    y: 26,
+    opacity: 0,
+    duration: 0.6,
+    stagger: 0.08,
+    ease: "power2.out",
+    scrollTrigger: { trigger: ".five-steps", start: "top 82%", once: true }
+  });
+  gsap.from(".five-steps .step-rule", {
+    scaleX: 0,
+    duration: 0.65,
+    stagger: 0.08,
+    ease: "power2.out",
+    scrollTrigger: { trigger: ".five-steps", start: "top 82%", once: true }
+  });
+
+  // 5. 3 Capability Cards + Navy Callout
+  gsap.from(".three-cards .cream-card", {
+    y: 28,
+    opacity: 0,
+    duration: 0.65,
+    stagger: 0.1,
+    ease: "power3.out",
+    scrollTrigger: { trigger: ".three-cards", start: "top 82%", once: true }
+  });
+
+  // 6. End-to-End Flow Diagram Sequential Cascade
+  gsap.from(".flow-diagram .flow-node, .flow-diagram .flow-arrow", {
+    y: 18,
+    opacity: 0,
+    duration: 0.45,
+    stagger: 0.06,
+    ease: "power2.out",
+    scrollTrigger: { trigger: ".flow-diagram", start: "top 84%", once: true }
+  });
+
+  // 7. Animated KPI Counters in Benchmarks Band
+  document.querySelectorAll(".js-counter").forEach(el => {
+    const target = parseFloat(el.dataset.target);
+    const decimals = parseInt(el.dataset.decimals || "0", 10);
+    const suffix = el.dataset.suffix || "";
+    const obj = { val: 0 };
+
+    ScrollTrigger.create({
+      trigger: el,
+      start: "top 88%",
+      once: true,
+      onEnter: () => {
+        gsap.to(obj, {
+          val: target,
+          duration: 1.15,
+          ease: "power2.out",
+          onUpdate: () => {
+            el.textContent = obj.val.toFixed(decimals) + suffix;
+          }
+        });
+      }
+    });
+  });
+
+  // 8. Footer Flow Strip Reveal
+  gsap.from(".footer-flow .ff-box, .footer-flow .ff-arrow", {
+    y: 14,
+    opacity: 0,
+    duration: 0.45,
+    stagger: 0.05,
+    ease: "power2.out",
+    scrollTrigger: { trigger: ".footer-flow", start: "top 88%", once: true }
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
   // Sync all Render live demo links
   document.querySelectorAll(".js-render-link").forEach(a => { a.href = RENDER_LIVE_URL; });
 
-  // Integration code tabs
+  // Initialize GSAP + ScrollTrigger + Lenis motion
+  initModernMotion();
+
+  // Integration code tabs with smooth transition
   document.querySelectorAll(".code-tab").forEach(btn => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".code-tab").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".code-panel").forEach(p => p.classList.remove("active"));
       btn.classList.add("active");
-      document.getElementById(btn.dataset.panel).classList.add("active");
+      const panel = document.getElementById(btn.dataset.panel);
+      panel.classList.add("active");
+      if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        gsap.fromTo(panel, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" });
+      }
     });
   });
 

@@ -104,6 +104,18 @@ code {
   border-bottom: 1px solid var(--line-light);
 }
 
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--terracotta), var(--sky));
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
 .nav-inner {
   display: flex;
   align-items: center;
@@ -295,6 +307,7 @@ code {
   height: 2px;
   background: var(--terracotta);
   margin-bottom: 16px;
+  transform-origin: left center;
 }
 
 .step-col p {
@@ -327,6 +340,12 @@ code {
   border-radius: 14px;
   padding: 26px 24px;
   box-shadow: 0 2px 10px rgba(27, 40, 69, 0.06);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.cream-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(27, 40, 69, 0.12);
 }
 
 .navy-pill {
@@ -387,12 +406,29 @@ code {
   padding: 20px 14px;
   text-align: center;
   background: var(--paper);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+}
+
+.flow-node:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px rgba(27, 40, 69, 0.1);
 }
 
 .flow-node-accent {
   background: var(--terracotta);
   border-color: var(--terracotta);
   color: #fff;
+  box-shadow: 0 8px 24px rgba(166, 70, 43, 0.26);
+}
+
+.btn-terracotta:hover,
+.btn-navy:hover {
+  transform: translateY(-1.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress { display: none; }
+  .cream-card:hover, .flow-node:hover, .btn-terracotta:hover, .btn-navy:hover { transform: none; }
 }
 
 .node-title {
