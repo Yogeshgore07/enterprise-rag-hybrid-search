@@ -837,6 +837,8 @@ code {
 .paper-doc-body {
   padding: 20px 30px 36px;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   flex: 1;
   font-family: 'Source Serif 4', Georgia, serif;
   color: #1e293b;
