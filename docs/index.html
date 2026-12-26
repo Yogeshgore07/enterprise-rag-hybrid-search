@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Knowledge Assistant — Interactive Hybrid RAG Demo</title>
+  <meta name="description" content="Interactive live demo of Enterprise Knowledge Assistant: Multi-format PDF/DOCX/PPTX/XLSX parsing, section-aware chunking (up to 400 words), EmbeddingGemma + pgvector hybrid search with keyword boosting, and citation-verified grounded answers.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="demo.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1>Enterprise Knowledge Assistant</h1>
+          <span class="pill-live">INTERACTIVE LIVE DEMO</span>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="nav-tabs" aria-label="Demo views">
+        <button class="nav-btn active" data-tab="chat">
+          <span>RAG Query Playground</span>
+        </button>
+        <button class="nav-btn" data-tab="chunks">
+          <span>Section Chunk Inspector</span>
+        </button>
+        <button class="nav-btn" data-tab="benchmarks">
+          <span>Architecture & Benchmarks</span>
+        </button>
+      </nav>
+
+      <!-- Corpus List -->
+      <div class="sidebar-block">
+        <div class="block-header">
+          <span>INDEXED CORPUS</span>
+          <span class="count-badge" id="corpusSummary">4 docs</span>
+        </div>
+        <div class="doc-list" id="docList"></div>
+
+        <label class="upload-btn" for="localFileInput">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Ingest .TXT / .MD / .CSV</span>
+          <input type="file" id="localFileInput" accept=".txt,.md,.csv" hidden>
+        </label>
+      </div>
+
+      <!-- Hybrid Search Tuning -->
+      <div class="sidebar-block">
+        <div class="block-header">
+          <span>HYBRID RETRIEVAL TUNING</span>
+        </div>
+        <div class="control-group">
+          <label class="control-label">
+            <span>Scope Filter</span>
+          </label>
+          <select id="scopeSelect" class="select-input">
+            <option value="ALL">All Indexed Documents</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Semantic Weight (Cosine)</span>
+            <strong id="vecWeightVal">0.60</strong>
+          </div>
+          <input type="range" id="vecWeight" min="0" max="1" step="0.05" value="0.60" class="range-input">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Keyword Boost (BM25 / FTS)</span>
+            <strong id="kwWeightVal">0.40</strong>
+          </div>
+          <input type="range" id="kwWeight" min="0" max="1" step="0.05" value="0.40" class="range-input">
+        </div>
+        <div class="control-group">
+          <div class="control-label">
+            <span>Top-K Grounding Chunks</span>
+            <strong id="topKVal">4</strong>
+          </div>
+          <input type="range" id="topKRange" min="1" max="6" step="1" value="4" class="range-input">
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search" target="_blank" rel="noopener" class="github-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.05 11.05 0 0 1 5.78 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/>
+          </svg>
+          <span>View Source on GitHub</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="stack-pills">
+          <span class="stack-pill accent">Java 21 · Spring Boot 3.4</span>
+          <span class="stack-pill">PostgreSQL 16 + pgvector + FTS</span>
+          <span class="stack-pill">EmbeddingGemma · Qwen 2.5 · Groq</span>
+          <span class="stack-pill">PDF · DOCX · PPTX · XLSX</span>
+        </div>
+        <div class="demo-note" title="Runs a client-side hybrid retrieval engine over pre-chunked enterprise documents so you can test the pipeline instantly without spinning up Docker.">
+          <span class="dot-green"></span>
+          <span>Zero-Backend Interactive Sandbox</span>
+        </div>
+      </header>
+
+      <!-- TAB 1: RAG Query Playground -->
+      <section class="tab-panel active" id="tab-chat">
+        <!-- Pipeline Trace Strip -->
+        <div class="pipeline-strip" id="pipelineStrip">
+          <div class="pipe-step" data-step="1"><span class="step-num">1</span> Multi-Format Parse</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-step="2"><span class="step-num">2</span> Section Chunk (≤400w)</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-step="3"><span class="step-num">3</span> Cosine Similarity</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-step="4"><span class="step-num">4</span> Keyword Boost Fusion</div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-step" data-step="5"><span class="step-num">5</span> Grounded Citations</div>
+        </div>
+
+        <div class="chat-scroll" id="chatScroll">
+          <!-- Hero -->
+          <div class="hero-card" id="heroCard">
+            <h2>Query Enterprise Policy & Architecture Documents</h2>
+            <p>
+              Test the end-to-end hybrid RAG pipeline right in your browser. Adjust the <strong>Semantic vs. Keyword weights</strong> on the left to observe live score fusion and citation verification across PDF, DOCX, PPTX, and XLSX sources.
+            </p>
+            <div class="sample-queries">
+              <button class="sample-btn" data-q="What is the API key rotation policy and incident escalation SLA?">
+                API key rotation & incident SLA
+              </button>
+              <button class="sample-btn" data-q="How many days of annual PTO and parental leave are employees entitled to?">
+                Annual PTO & parental leave policy
+              </button>
+              <button class="sample-btn" data-q="How does the hybrid retrieval pipeline combine pgvector cosine similarity and keyword search?">
+                Hybrid pgvector + FTS architecture
+              </button>
+              <button class="sample-btn" data-q="Compare Enterprise vs Pro tier uptime SLA, rate limits, and monthly pricing">
+                Enterprise vs Pro SLA & pricing
+              </button>
+              <button class="sample-btn" data-q="What is the company policy on cryptocurrency mining on corporate laptops?">
+                Hallucination guard test (Out-of-scope)
+              </button>
+            </div>
+          </div>
+
+          <div id="messagesContainer" class="messages-container"></div>
+        </div>
+
+        <!-- Input Bar -->
+        <form id="queryForm" class="query-bar">
+          <input
+            type="text"
+            id="queryInput"
+            class="query-input"
+            placeholder="Ask a grounded question across PDF, DOCX, PPTX, and XLSX documents..."
+            autocomplete="off"
+            required
+          >
+          <button type="submit" class="btn-ask">
+            <span>Ask RAG Engine</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </section>
+
+      <!-- TAB 2: Section Chunk Inspector -->
+      <section class="tab-panel" id="tab-chunks">
+        <div class="panel-scroll">
+          <div class="panel-heading">
+            <div>
+              <h2>Section-Aware Chunk Inspector</h2>
+              <p>Every document is parsed per page/slide/sheet and segmented along section headings with a strict <strong>400-word ceiling</strong> to prevent cross-section context bleed.</p>
+            </div>
+            <select id="chunkFilterDoc" class="select-input compact">
+              <option value="ALL">All Documents</option>
+            </select>
+          </div>
+          <div class="chunk-grid" id="chunkGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: Architecture & Benchmarks -->
+      <section class="tab-panel" id="tab-benchmarks">
+        <div class="panel-scroll">
+          <div class="panel-heading">
+            <div>
+              <h2>Production Architecture & Evaluation Benchmarks</h2>
+              <p>Measured against the repository's automated evaluation suite (<code>RagPipelineBenchmarkTest</code>).</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Recall @ 5</span>
+              <strong class="kpi-value">100.0%</strong>
+              <span class="kpi-sub">Hybrid pgvector + TSVECTOR</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Citation Precision</span>
+              <strong class="kpi-value">100.0%</strong>
+              <span class="kpi-sub">Verified document + page + chunk</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Hallucination Suppression</span>
+              <strong class="kpi-value">100.0%</strong>
+              <span class="kpi-sub">Strict anti-extrapolation prompting</span>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Mean Reciprocal Rank</span>
+              <strong class="kpi-value">0.8125</strong>
+              <span class="kpi-sub">Min-max normalized score fusion</span>
+            </div>
+          </div>
+
+          <div class="arch-card">
+            <h3>End-to-End Backend Pipeline (Java 21 + Spring Boot 3.4 + Docker)</h3>
+            <pre class="arch-diagram">PDF / DOCX / PPTX / XLSX / CSV / TXT
+        │  Apache PDFBox 3.x · Apache POI (XWPF / XSLF / XSSF) · OpenCSV
+        ▼
+Section-Aware Recursive Text Splitter (≤ 400 words · heading preservation · overlap)
+        │
+        ▼
+Embedding Service ──► Ollama (EmbeddingGemma)  |  Offline Deterministic Mock
+        │
+        ▼
+PostgreSQL 16 + pgvector (HNSW Cosine Similarity)  +  GIN TSVECTOR (BM25 / ts_rank_cd)
+        │  Min-Max Normalization & Weighted Score Fusion (w_vec=0.6 + w_kw=0.4)
+        ▼
+Optional BGE Cross-Encoder Reranker  ──►  Strict Anti-Hallucination Prompt Builder
+        │
+        ▼
+LLM Inference ──► Ollama (Qwen 2.5)  |  Groq LPU (Llama 3.3 / GPT-OSS-120B)
+        │
+        ▼
+Citation Verifier Engine ──► Grounded Answer + Page-Level Snippet Citations</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="demo.js"></script>
+</body>
+</html>

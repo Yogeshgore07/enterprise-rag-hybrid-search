@@ -23,6 +23,6 @@ public class DocumentParserFactory {
                 .filter(p -> p.supports(extension))
                 .findFirst()
                 .orElseThrow(() -> new DocumentProcessingException(
-                        "Unsupported file format [." + extension + "]. Supported formats: PDF, DOCX, TXT, CSV."));
+                        "Unsupported file format [." + extension + "]. Supported formats: PDF, DOCX, PPTX, XLSX, TXT, CSV."));
     }
 }

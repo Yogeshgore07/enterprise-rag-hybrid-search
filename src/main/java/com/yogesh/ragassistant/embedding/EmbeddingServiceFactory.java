@@ -15,9 +15,14 @@ import java.util.List;
 public class EmbeddingServiceFactory implements EmbeddingService {
 
     private final RagProperties ragProperties;
+    private final OllamaEmbeddingService ollamaEmbeddingService;
     private final MockEmbeddingService mockEmbeddingService;
 
     public EmbeddingService getActiveService() {
+        String provider = ragProperties.getEmbedding().getProvider();
+        if ("ollama".equalsIgnoreCase(provider)) {
+            return ollamaEmbeddingService;
+        }
         return mockEmbeddingService;
     }
 

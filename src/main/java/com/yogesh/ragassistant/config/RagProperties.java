@@ -22,25 +22,36 @@ public class RagProperties {
     @Getter
     @Setter
     public static class Chunking {
-        private int chunkSize = 600;       // tokens
-        private int chunkOverlap = 120;    // tokens
+        private int chunkSize = 600;       // max tokens
+        private int chunkOverlap = 120;    // overlap tokens
+        private int maxWords = 400;        // section-aware max words per chunk
+        private boolean sectionAware = true;
         private List<String> separators = List.of("\n\n", "\n", ". ", "? ", "! ", "; ", " ", "");
     }
 
     @Getter
     @Setter
     public static class Embedding {
-        private String provider = "mock";
+        private String provider = "mock";  // ollama, mock
         private int dimension = 1536;
+        private Ollama ollama = new Ollama();
+
+        @Getter
+        @Setter
+        public static class Ollama {
+            private String baseUrl = "http://localhost:11434";
+            private String model = "embeddinggemma";
+        }
     }
 
     @Getter
     @Setter
     public static class Llm {
-        private String provider = "groq";
+        private String provider = "groq";  // groq, ollama, mock
         private double temperature = 0.1;
         private int maxTokens = 2048;
         private Groq groq = new Groq();
+        private Ollama ollama = new Ollama();
 
         @Getter
         @Setter
@@ -48,6 +59,13 @@ public class RagProperties {
             private String apiKey;
             private String model = "openai/gpt-oss-120b";
             private String baseUrl = "https://api.groq.com/openai/v1";
+        }
+
+        @Getter
+        @Setter
+        public static class Ollama {
+            private String baseUrl = "http://localhost:11434";
+            private String model = "qwen2.5:7b";
         }
     }
 

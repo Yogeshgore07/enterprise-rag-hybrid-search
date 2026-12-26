@@ -3,12 +3,15 @@
 [![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.3-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-blue.svg)](https://github.com/pgvector/pgvector)
-[![Build](https://img.shields.io/badge/Build-Passing-success.svg)]()
+[![Ollama](https://img.shields.io/badge/Ollama-EmbeddingGemma%20%2B%20Qwen%202.5-purple.svg)](https://ollama.com/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-06b6d4.svg)](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-An enterprise-grade Retrieval-Augmented Generation (RAG) backend engineered in **Java 21** and **Spring Boot 3.4.x** that performs hybrid search over corporate documents using **PostgreSQL 16 + pgvector** and **PostgreSQL Full-Text Search (TSVECTOR)**. 
+> **Interactive Live Demo (Zero-Backend Sandbox):** [`https://yogeshgore07.github.io/enterprise-rag-hybrid-search/`](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/) *(served from `/docs` via GitHub Pages)*
 
-Answers are strictly grounded in retrieved documents with **verified page-level citations and snippet excerpts**, preventing hallucinations and ensuring enterprise compliance.
+An enterprise-grade Retrieval-Augmented Generation (RAG) backend engineered in **Java 21** and **Spring Boot 3.4.x** that performs hybrid search over corporate documents (**PDF, DOCX, PPTX, XLSX, CSV, TXT**) using **section-aware chunking (up to 400 words)**, **Ollama EmbeddingGemma** embeddings, **PostgreSQL 16 + pgvector** cosine similarity, and **PostgreSQL Full-Text Search (TSVECTOR)** keyword boosting.
+
+Answers are strictly grounded in retrieved documents with **verified page-level citations and snippet excerpts** from **Ollama (Qwen 2.5)** or **Groq LPU**, preventing hallucinations and ensuring enterprise compliance.
 
 ---
 
@@ -45,8 +48,8 @@ Answers are strictly grounded in retrieved documents with **verified page-level 
 |                                        SPRING BOOT RAG PIPELINE CORE                                        |
 |                                                                                                             |
 |  [ INGESTION PIPELINE ]                                                                                     |
-|   Uploaded File  --->  DocumentParser  ---> RecursiveTextSplitter ---> EmbeddingService ---> Batch Persist  |
-|  (PDF/DOCX/CSV/TXT)   (PDFBox / POI)        (600 tokens/120 overlap)   (Mock)              (pgvector + GIN) |
+|   Uploaded File      --->  DocumentParser  ---> Section-Aware Splitter ---> EmbeddingService ---> Batch Persist |
+| (PDF/DOCX/PPTX/XLSX)      (PDFBox / POI)        (<= 400 words/overlap)    (Ollama/Mock)      (pgvector + GIN)   |
 |                                                                                                             |
 |  [ HYBRID RETRIEVAL & GENERATION PIPELINE ]                                                                 |
 |   User Query  -----> Query Embedding  --------------------+                                                 |
@@ -75,7 +78,7 @@ Answers are strictly grounded in retrieved documents with **verified page-level 
 |                                            |                                                                |
 |                                            v                                                                |
 |                               +-------------------------+                                                   |
-|                               |   LLM (Groq / Llama 3.3)|                                                   |
+|                               | LLM (Qwen 2.5 / Groq)   |                                                   |
 |                               +-------------------------+                                                   |
 |                                            |                                                                |
 |                                            v                                                                |
@@ -101,15 +104,14 @@ Answers are strictly grounded in retrieved documents with **verified page-level 
    - **Semantic Search**: Vector cosine similarity using `pgvector` HNSW index on `VECTOR(1536)` embeddings.
    - **Keyword Search**: Exact term and phrase matching with `tsvector`, `plainto_tsquery`, and `ts_rank_cd`.
    - **Score Normalization & Fusion**: Weighted linear score merging with deduplication.
-2. **Recursive Character Text Splitter**:
-   - Semantic boundary-aware splitting (`\n\n`, `\n`, sentence stops, words).
-   - Configurable chunk size (default: 600 tokens) and overlap (default: 120 tokens).
-   - Extracts and preserves section headings, document titles, page numbers, and chunk indices.
+2. **Section-Aware Recursive Chunking (up to 400 words)**:
+   - Detects section headings (Markdown, numbered clauses, `Section`/`Chapter`, slide/sheet headers, ALL-CAPS headings) so chunks never bleed across distinct sections.
+   - Enforces both a 400-word ceiling (`rag.chunking.max-words=400`) and configurable token size/overlap while preserving document titles, page/slide/sheet numbers, and headings.
 3. **Multi-Format Document Parsing**:
-   - Native extractors for **PDF** (Apache PDFBox 3.x with per-page tracking), **DOCX** (Apache POI XWPF), **TXT**, and **CSV** (OpenCSV table row transformation).
-4. **Pluggable AI Providers**:
-   - **Embeddings**: Offline deterministic `mock` vector embedding service.
-   - **LLMs**: High-speed **Groq** (`llama-3.3-70b-versatile`) and offline `mock`.
+   - Native extractors for **PDF** (Apache PDFBox 3.x with per-page tracking), **DOCX** (Apache POI XWPF), **PPTX** (Apache POI XSLF slides, tables & speaker notes), **XLSX** (Apache POI XSSF header-aware sheets), **TXT**, and **CSV** (OpenCSV).
+4. **Pluggable AI Providers (Local Ollama + Cloud Groq)**:
+   - **Embeddings**: Local **Ollama (`embeddinggemma`)** via `/api/embed` with cosine-preserving dimension alignment, plus offline deterministic `mock` for CI/tests.
+   - **LLMs**: Local **Ollama (`qwen2.5:7b`)** via `/api/chat`, ultra-fast **Groq** (`llama-3.3-70b-versatile` / `openai/gpt-oss-120b`), and offline `mock`.
 5. **Strict Grounded Generation & Citation Verification**:
    - Anti-hallucination prompt constraints forbidding extrapolation.
    - Verifies and attaches citations with document name, page number, chunk ID, and exact textual snippet.
@@ -416,11 +418,15 @@ All settings can be configured via `src/main/resources/application.properties` o
 | Property | Default | Description |
 | :--- | :--- | :--- |
 | `spring.jpa.hibernate.ddl-auto` | `update` | Hibernate schema management |
-| `rag.chunking.chunk-size` | `600` | Target tokens per chunk (~2400 characters) |
+| `rag.chunking.chunk-size` | `600` | Max tokens per chunk |
 | `rag.chunking.chunk-overlap` | `120` | Tokens overlap between adjacent chunks |
-| `rag.embedding.provider` | `mock` | Embedding provider (`mock`) |
-| `rag.llm.provider` | `groq` | LLM provider (`groq`, `mock`) |
-| `rag.llm.groq.model` | `llama-3.3-70b-versatile` | Groq LLM model identifier |
+| `rag.chunking.max-words` | `400` | Section-aware word ceiling per chunk |
+| `rag.chunking.section-aware` | `true` | Segment text along headings before recursive splitting |
+| `rag.embedding.provider` | `mock` | Embedding provider (`ollama`, `mock`) |
+| `rag.embedding.ollama.model` | `embeddinggemma` | Ollama embedding model (`/api/embed`) |
+| `rag.llm.provider` | `groq` | LLM provider (`groq`, `ollama`, `mock`) |
+| `rag.llm.groq.model` | `openai/gpt-oss-120b` | Groq LLM model identifier |
+| `rag.llm.ollama.model` | `qwen2.5:7b` | Ollama local LLM model (`/api/chat`) |
 | `rag.retrieval.top-k` | `15` | Initial candidate pool per search engine |
 | `rag.retrieval.final-k` | `5` | Top chunks injected into context prompt |
 | `rag.retrieval.vector-weight`| `0.6` | Cosine similarity weight in hybrid search |

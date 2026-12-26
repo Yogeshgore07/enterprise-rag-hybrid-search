@@ -55,7 +55,7 @@ public class PdfDocumentParser implements DocumentParser {
 
     private String cleanText(String text) {
         if (text == null) return "";
-        // Remove null characters, carriage returns, and normalize multiple whitespace
+        
         return text.replace("\u0000", "")
                 .replace("\r\n", "\n")
                 .replace("\r", "\n")

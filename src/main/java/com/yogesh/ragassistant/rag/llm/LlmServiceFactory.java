@@ -14,6 +14,7 @@ public class LlmServiceFactory implements LlmService {
 
     private final RagProperties ragProperties;
     private final GroqLlmService groqLlmService;
+    private final OllamaLlmService ollamaLlmService;
     private final MockLlmService mockLlmService;
 
     public LlmService getActiveService() {
@@ -21,6 +22,10 @@ public class LlmServiceFactory implements LlmService {
 
         if ("mock".equalsIgnoreCase(provider)) {
             return mockLlmService;
+        }
+
+        if ("ollama".equalsIgnoreCase(provider)) {
+            return ollamaLlmService;
         }
 
         // Default: Groq
