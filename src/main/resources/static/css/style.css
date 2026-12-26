@@ -1615,7 +1615,6 @@ body {
   border-radius: var(--radius-xl);
   padding: 36px 32px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.05);
-  animation: authCardEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes authCardEnter {

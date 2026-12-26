@@ -8,35 +8,21 @@ document.addEventListener('DOMContentLoaded', () => {
     return;
   }
 
-  // 1. Initial Workspace Entrance
-  gsap.from('.sidebar > *', {
-    x: -16,
-    opacity: 0,
-    duration: 0.45,
-    stagger: 0.05,
-    ease: 'power2.out',
-    clearProps: 'transform'
-  });
+  // 1. Initial Workspace Entrance (explicit fromTo -> opacity: 1, clearProps: 'all')
+  gsap.fromTo('.sidebar > *',
+    { x: -14, opacity: 0 },
+    { x: 0, opacity: 1, duration: 0.4, stagger: 0.04, ease: 'power2.out', clearProps: 'all' }
+  );
 
-  gsap.from('.topbar .pipeline-badge, .topbar .status-chip', {
-    y: -10,
-    opacity: 0,
-    duration: 0.4,
-    stagger: 0.06,
-    delay: 0.1,
-    ease: 'power2.out',
-    clearProps: 'transform'
-  });
+  gsap.fromTo('.topbar .pipeline-badge, .topbar .status-chip',
+    { y: -10, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.38, stagger: 0.05, delay: 0.08, ease: 'power2.out', clearProps: 'all' }
+  );
 
-  gsap.from('#welcomeHero > *, #welcomeHero .prompt-chip', {
-    y: 18,
-    opacity: 0,
-    duration: 0.5,
-    stagger: 0.05,
-    delay: 0.15,
-    ease: 'power3.out',
-    clearProps: 'transform'
-  });
+  gsap.fromTo('#welcomeHero > *, #welcomeHero .prompt-chip',
+    { y: 16, opacity: 0 },
+    { y: 0, opacity: 1, duration: 0.45, stagger: 0.04, delay: 0.12, ease: 'power3.out', clearProps: 'all' }
+  );
 
   // 2. Live Chat Message & Citation Entrance via MutationObserver
   const chatMessages = document.getElementById('chatMessages');

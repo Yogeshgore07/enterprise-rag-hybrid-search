@@ -90,10 +90,14 @@
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.from('.auth-card', { y: 28, opacity: 0, scale: 0.97, duration: 0.65, ease: 'power3.out' });
-        gsap.from('.auth-brand > *, .auth-form > *, .auth-footer-links', {
-          y: 14, opacity: 0, duration: 0.45, stagger: 0.06, delay: 0.12, ease: 'power2.out', clearProps: 'transform'
-        });
+        gsap.fromTo('.auth-card',
+          { y: 24, opacity: 0, scale: 0.98 },
+          { y: 0, opacity: 1, scale: 1, duration: 0.55, ease: 'power3.out', clearProps: 'all' }
+        );
+        gsap.fromTo('.auth-brand > *, .auth-form > *, .auth-footer-links',
+          { y: 12, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.4, stagger: 0.05, delay: 0.1, ease: 'power2.out', clearProps: 'all' }
+        );
       }
       const form = document.getElementById('registerForm');
       const nameInput = document.getElementById('nameInput');
