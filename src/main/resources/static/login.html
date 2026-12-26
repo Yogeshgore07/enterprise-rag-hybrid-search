@@ -29,6 +29,7 @@
         <p>Grounded RAG Assistant & Hybrid Vector Search</p>
         <div class="auth-badge-row">
           <span class="badge-groq">GROQ LPU</span>
+          <span class="citation-tag">GEMINI EMBED</span>
           <span class="citation-tag">PGVECTOR</span>
         </div>
       </div>
@@ -73,8 +74,15 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
+      if (window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        gsap.from('.auth-card', { y: 28, opacity: 0, scale: 0.97, duration: 0.65, ease: 'power3.out' });
+        gsap.from('.auth-brand > *, .auth-form .form-group, .btn-auth-submit, .auth-footer-links', {
+          y: 14, opacity: 0, duration: 0.45, stagger: 0.06, delay: 0.12, ease: 'power2.out', clearProps: 'transform'
+        });
+      }
       const form = document.getElementById('loginForm');
       const emailInput = document.getElementById('emailInput');
       const passwordInput = document.getElementById('passwordInput');

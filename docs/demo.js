@@ -1,187 +1,270 @@
-// Update this constant if your Render deployment uses a different subdomain:
+// Live Render Deployment URL
 const RENDER_LIVE_URL = "https://enterprise-rag-hybrid-search-1.onrender.com";
 
-const STOPWORDS = new Set([
-  "a","an","the","is","are","was","were","be","been","being","have","has","had",
-  "do","does","did","will","would","shall","should","can","could","may","might",
-  "to","of","in","for","on","with","at","by","from","as","into","about","like",
-  "and","or","but","if","when","what","which","who","this","that","these","those",
-  "how","many","much","your","our","their","its","it","they","we","you","i"
-]);
+// 2 Pre-Loaded Policy Documents + Grounded Sample Q&A with Exact Clause Citations
+const SAMPLE_DOCS = {
+  handbook: {
+    title: "Northwind Enterprise Handbook",
+    defaultQuestionIdx: 5,
+    sections: [
+      {
+        heading: "5. Annual Leave & Carryover",
+        clauses: [
+          { id: "5.1", text: "Full-time employees accrue 22 days of paid annual leave per calendar year, increasing to 27 days after three years of continuous service." },
+          { id: "5.2", text: "Up to 5 unused annual leave days may be carried over into Q1 of the following calendar year; any remaining unused balance expires on March 31." }
+        ]
+      },
+      {
+        heading: "6. Remote Work & Sick Leave",
+        clauses: [
+          { id: "6.1", text: "Employees may work remotely from another country for up to 30 calendar days per year with prior written approval from their manager and People Ops." },
+          { id: "6.2", text: "A doctor's note is needed for a medical absence of more than two consecutive working days." }
+        ]
+      },
+      {
+        heading: "7. Parental Leave",
+        clauses: [
+          { id: "7.1", text: "Birth mothers receive 26 weeks of 100% paid maternity leave with full continuation of health coverage and equity vesting." },
+          { id: "7.2", text: "Other parents, including fathers and adoptive parents, receive 8 weeks of paid leave, to be taken within 12 months of the birth or adoption." }
+        ]
+      },
+      {
+        heading: "8. Equipment & Home Office",
+        clauses: [
+          { id: "8.1", text: "The company provides one laptop and one external monitor. Laptops are refreshed every three years." },
+          { id: "8.2", text: "Employees who work from home may claim up to $1,200 once upon onboarding for an ergonomic desk and chair." },
+          { id: "8.3", text: "Lost or stolen company equipment must be reported to IT Security within 24 hours." }
+        ]
+      },
+      {
+        heading: "9. Learning Budget & AI Usage",
+        clauses: [
+          { id: "9.1", text: "Every employee receives a $2,000 annual learning budget covering technical certifications, books, and engineering conferences." },
+          { id: "9.2", text: "Customer PII, source code secrets, and confidential contracts must never be pasted into unapproved public AI tools." }
+        ]
+      }
+    ],
+    questions: [
+      {
+        q: "How many days of annual leave do I get?",
+        a: "Full-time employees accrue 22 days of paid annual leave per calendar year, increasing to 27 days after three years of continuous service.",
+        clause: "5.1",
+        score: "0.96 Hybrid"
+      },
+      {
+        q: "Can I carry unused leave into next year?",
+        a: "Yes—up to 5 unused annual leave days may be carried over into Q1 of the following year, with any remaining balance expiring on March 31.",
+        clause: "5.2",
+        score: "0.94 Hybrid"
+      },
+      {
+        q: "Can I work from another country?",
+        a: "Employees may work remotely from another country for up to 30 calendar days per year with prior written approval from their manager and People Ops.",
+        clause: "6.1",
+        score: "0.93 Hybrid"
+      },
+      {
+        q: "When do I need a doctor's note?",
+        a: "A doctor's note is required for any medical absence lasting more than two consecutive working days.",
+        clause: "6.2",
+        score: "0.95 Hybrid"
+      },
+      {
+        q: "Can I paste customer data into public AI tools?",
+        a: "No. Customer PII, source code secrets, and confidential contracts must never be pasted into unapproved public AI tools.",
+        clause: "9.2",
+        score: "0.94 Hybrid"
+      },
+      {
+        q: "How much parental leave do fathers get?",
+        a: "Other parents, including fathers and adoptive parents, receive 8 weeks of paid leave, to be taken within 12 months of the birth or adoption.",
+        clause: "7.2",
+        score: "0.97 Hybrid"
+      },
+      {
+        q: "Does the company pay for gym memberships?",
+        a: "This document does not mention gym memberships or fitness reimbursements. To prevent hallucination, the assistant declines to extrapolate beyond verified clauses.",
+        clause: null,
+        score: "Guard Triggered"
+      }
+    ]
+  },
 
-const CONCEPTS = {
-  security: ["api", "key", "keys", "token", "rotation", "rotate", "revoke", "incident", "soc", "escalation", "sla", "breach", "hours", "minutes"],
-  benefits: ["pto", "vacation", "leave", "parental", "maternity", "paternity", "days", "holiday", "sick", "benefits", "employees"],
-  hybrid: ["hybrid", "pgvector", "cosine", "similarity", "tsvector", "keyword", "search", "retrieval", "embedding", "embeddinggemma", "qwen", "groq", "chunk"],
-  pricing: ["enterprise", "pro", "starter", "tier", "uptime", "sla", "pricing", "price", "monthly", "rate", "limit", "support"]
+  security: {
+    title: "Corporate Information Security Policy",
+    defaultQuestionIdx: 1,
+    sections: [
+      {
+        heading: "1. Data Classification & Encryption",
+        clauses: [
+          { id: "1.1", text: "Corporate data is classified into four tiers: Public, Internal, Confidential, and Restricted." },
+          { id: "1.2", text: "All Confidential and Restricted data—including PostgreSQL vector embeddings and backups—must be encrypted at rest using AES-256-GCM and in transit using TLS 1.3." }
+        ]
+      },
+      {
+        heading: "2. Authentication & Credentials",
+        clauses: [
+          { id: "2.1", text: "All employees must enable phishing-resistant multi-factor authentication (MFA) via hardware security keys or authenticator apps." },
+          { id: "2.2", text: "All production API keys, service account tokens, and OAuth client secrets must be rotated every 90 days without exception." },
+          { id: "2.3", text: "If an API key or credential is suspected of compromise, it must be revoked immediately and rotated within 12 hours." }
+        ]
+      },
+      {
+        heading: "3. Incident Response & Escalation SLA",
+        clauses: [
+          { id: "3.1", text: "Critical (Severity-1) security incidents must be escalated to the 24/7 Security Operations Center (SOC) within 15 minutes and contained within 1 hour." },
+          { id: "3.2", text: "High-severity incidents require containment within 4 hours, and customer-impacting breaches require regulatory disclosure within 72 hours." }
+        ]
+      },
+      {
+        heading: "4. Access Control & Audit Logging",
+        clauses: [
+          { id: "4.1", text: "Role-Based Access Control (RBAC) enforces least-privilege tenant isolation so ROLE_USER accounts can only query documents they ingested." },
+          { id: "4.2", text: "Immutable audit logs for document ingestion, hybrid queries, and admin actions are retained for 365 days." }
+        ]
+      }
+    ],
+    questions: [
+      {
+        q: "What encryption standards are required for data at rest and in transit?",
+        a: "Confidential and Restricted data (including PostgreSQL embeddings and backups) must be encrypted at rest with AES-256-GCM and in transit with TLS 1.3.",
+        clause: "1.2",
+        score: "0.98 Hybrid"
+      },
+      {
+        q: "How often must production API keys be rotated?",
+        a: "All production API keys, service account tokens, and OAuth client secrets must be rotated every 90 days without exception.",
+        clause: "2.2",
+        score: "0.97 Hybrid"
+      },
+      {
+        q: "What happens if an API key is leaked or compromised?",
+        a: "Suspected compromised credentials must be revoked immediately and rotated within 12 hours.",
+        clause: "2.3",
+        score: "0.95 Hybrid"
+      },
+      {
+        q: "What is the escalation and containment SLA for Critical incidents?",
+        a: "Critical (Severity-1) incidents must be escalated to the 24/7 SOC within 15 minutes and contained within 1 hour.",
+        clause: "3.1",
+        score: "0.96 Hybrid"
+      },
+      {
+        q: "How long are query and document audit logs retained?",
+        a: "Immutable audit logs for document ingestion, hybrid queries, and admin actions are retained for 365 days.",
+        clause: "4.2",
+        score: "0.94 Hybrid"
+      },
+      {
+        q: "What is the policy on cryptocurrency mining on corporate laptops?",
+        a: "This policy does not cover cryptocurrency mining. No matching clause crossed the relevance threshold, so the anti-hallucination guard declined to speculate.",
+        clause: null,
+        score: "Guard Triggered"
+      }
+    ]
+  }
 };
 
-const CORPUS = [
-  {
-    doc: "Corporate Security Policy",
-    format: "PDF",
-    loc: "Page 4",
-    heading: "Section 4.2: API Key & Credential Lifecycle",
-    text: "All production API keys, service account tokens, and OAuth client secrets must be rotated every 90 days without exception. In the event of a suspected compromise, keys must be revoked immediately and rotated within 12 hours."
-  },
-  {
-    doc: "Corporate Security Policy",
-    format: "PDF",
-    loc: "Page 7",
-    heading: "Section 7.1: Incident Escalation SLA",
-    text: "Critical (Severity-1) security incidents must be escalated to the 24/7 Security Operations Center (SOC) within 15 minutes of detection, with executive notice within 4 hours and regulatory disclosure within 72 hours."
-  },
-  {
-    doc: "Employee Benefits Handbook",
-    format: "DOCX",
-    loc: "Page 2",
-    heading: "Section 2.1: Annual Paid Time Off (PTO)",
-    text: "Full-time employees accrue 22 days of Paid Time Off (PTO) per calendar year (27 days after 3 years of tenure), plus 10 paid public holidays and 12 paid sick days. Up to 5 unused PTO days carry over into Q1."
-  },
-  {
-    doc: "Employee Benefits Handbook",
-    format: "DOCX",
-    loc: "Page 5",
-    heading: "Section 3.4: Parental & Family Leave",
-    text: "Primary caregivers receive 16 weeks of 100% paid parental leave following birth, adoption, or foster placement. Secondary caregivers receive 8 weeks of 100% paid leave, usable within 12 months."
-  },
-  {
-    doc: "Cloud RAG Architecture Deck",
-    format: "PPTX",
-    loc: "Slide 6",
-    heading: "Slide 6: Hybrid Retrieval (pgvector + TSVECTOR)",
-    text: "HybridRetriever executes parallel PostgreSQL 16 pgvector HNSW cosine similarity (EmbeddingGemma embeddings) and GIN-indexed TSVECTOR full-text search (ts_rank_cd). Scores are min-max normalized to [0, 1] and fused via weighted sum (default 0.6 semantic + 0.4 keyword)."
-  },
-  {
-    doc: "Enterprise SLA & Pricing Matrix",
-    format: "XLSX",
-    loc: "Sheet 1",
-    heading: "Sheet: SLA Tiers & Monthly Pricing",
-    text: "Pro Tier: $999/mo, 99.9% uptime SLA, 300 req/min rate limit, 4-hour support response. Enterprise Tier: $3,500/mo, 99.99% uptime SLA, 2,000 req/min rate limit, unlimited documents, and 15-minute 24/7 support response."
-  }
-];
-
-let lastQuery = null;
-
-function tokenize(text) {
-  return (text || "").toLowerCase().replace(/[^a-z0-9.\-%$]+/g, " ").split(/\s+/).filter(w => w.length > 1 && !STOPWORDS.has(w));
-}
-
-function toVec(tokens) {
-  const v = {};
-  for (const t of tokens) {
-    v[t] = (v[t] || 0) + 1;
-    for (const [c, words] of Object.entries(CONCEPTS)) {
-      if (words.includes(t)) v[`__${c}`] = (v[`__${c}`] || 0) + 2.2;
-    }
-  }
-  return v;
-}
-
-function cosine(a, b) {
-  let dot = 0, na = 0, nb = 0;
-  for (const [k, val] of Object.entries(a)) {
-    na += val * val;
-    if (b[k]) dot += val * b[k];
-  }
-  for (const val of Object.values(b)) nb += val * val;
-  return na && nb ? dot / (Math.sqrt(na) * Math.sqrt(nb)) : 0;
-}
-
-function kwScore(qTokens, text) {
-  if (!qTokens.length) return 0;
-  const cTokens = tokenize(text);
-  const tf = {};
-  for (const t of cTokens) tf[t] = (tf[t] || 0) + 1;
-  const uniq = [...new Set(qTokens)];
-  let s = 0;
-  for (const qt of uniq) {
-    const f = tf[qt] || 0;
-    if (f > 0) s += (f * 2.2) / (f + 1.2);
-  }
-  return s / uniq.length;
-}
+let activeDocKey = "handbook";
 
 function escapeHtml(s) {
   return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function highlight(text, tokens) {
-  let out = escapeHtml(text);
-  for (const t of [...new Set(tokens)].filter(x => x.length >= 3).slice(0, 8)) {
-    out = out.replace(new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), "<mark>$1</mark>");
-  }
-  return out;
+function renderDocumentViewer(docKey) {
+  const doc = SAMPLE_DOCS[docKey];
+  const paper = document.getElementById("paperDocumentBody");
+  if (!paper) return;
+
+  paper.innerHTML = `
+    <div class="paper-doc-title">${escapeHtml(doc.title)}</div>
+    ${doc.sections.map(sec => `
+      <div class="paper-section">
+        <h4>${escapeHtml(sec.heading)}</h4>
+        ${sec.clauses.map(c => `
+          <div class="paper-clause" data-clause-id="${c.id}">
+            <span class="paper-clause-num">${c.id}</span>
+            <span class="paper-clause-text">${escapeHtml(c.text)}</span>
+          </div>
+        `).join("")}
+      </div>
+    `).join("")}
+  `;
 }
 
-function runSandbox(query) {
-  lastQuery = query;
-  const vecW = parseFloat(document.getElementById("vecSlider").value);
-  const kwW = parseFloat(document.getElementById("kwSlider").value);
-  const qTokens = tokenize(query);
-  const qVec = toVec(qTokens);
+function highlightClauseInPaper(clauseId, smoothScroll = true) {
+  const paper = document.getElementById("paperDocumentBody");
+  if (!paper) return;
 
-  const scored = CORPUS.map(item => {
-    const full = `${item.heading} ${item.text}`;
-    return { ...item, semRaw: cosine(qVec, toVec(tokenize(full))), kwRaw: kwScore(qTokens, full) };
-  });
+  paper.querySelectorAll(".paper-clause").forEach(el => el.classList.remove("is-highlighted"));
+  if (!clauseId) return;
 
-  const maxS = Math.max(...scored.map(x => x.semRaw), 0.0001);
-  const maxK = Math.max(...scored.map(x => x.kwRaw), 0.0001);
-  const wSum = Math.max(vecW + kwW, 0.0001);
+  const target = paper.querySelector(`.paper-clause[data-clause-id="${clauseId}"]`);
+  if (!target) return;
 
-  const hits = scored
-    .map(x => {
-      const sn = x.semRaw > 0.05 ? x.semRaw / maxS : 0;
-      const kn = x.kwRaw > 0.05 ? x.kwRaw / maxK : 0;
-      const hybrid = ((vecW * sn) + (kwW * kn)) / wSum;
-      return { ...x, sem: x.semRaw.toFixed(2), kw: Math.min(1, x.kwRaw).toFixed(2), hybrid: hybrid.toFixed(2) };
-    })
-    .filter(x => x.semRaw >= 0.1 || x.kwRaw >= 0.15)
-    .sort((a, b) => parseFloat(b.hybrid) - parseFloat(a.hybrid))
-    .slice(0, 3);
+  target.classList.add("is-highlighted");
 
-  const out = document.getElementById("sandboxOutput");
-  if (!hits.length || parseFloat(hits[0].hybrid) < 0.25) {
-    out.innerHTML = `
-      <div class="sb-status">
-        <span class="sb-tag-warn">Anti-Hallucination Guard Triggered</span>
-        <span>Weights: ${vecW.toFixed(2)} Semantic + ${kwW.toFixed(2)} Keyword</span>
-      </div>
-      <div class="sb-answer">
-        <p><strong>No grounded evidence found in the indexed documents</strong> for <em>"${escapeHtml(query)}"</em>. To prevent hallucination, the engine declines to answer out-of-scope questions.</p>
-      </div>`;
-    return;
-  }
-
-  const answerHtml = hits.slice(0, 2).map(h =>
-    `<p><strong>${escapeHtml(h.heading)}:</strong> ${escapeHtml(h.text)} <span class="sb-cite">[${escapeHtml(h.doc)} · ${h.loc}]</span></p>`
-  ).join("");
-
-  const evHtml = hits.map(h => `
-    <div class="sb-ev-card">
-      <div class="sb-ev-head">
-        <span>[${h.format}] ${escapeHtml(h.doc)} — ${escapeHtml(h.heading)} (${h.loc})</span>
-        <span class="sb-scores">Cosine ${h.sem} · Keyword ${h.kw} · Hybrid ${h.hybrid}</span>
-      </div>
-      <div>${highlight(h.text, qTokens)}</div>
-    </div>`).join("");
-
-  out.innerHTML = `
-    <div class="sb-status">
-      <span class="sb-tag-ok">✓ Grounded Answer · ${hits.length} Verified Citations</span>
-      <span>Weights: ${vecW.toFixed(2)} Semantic + ${kwW.toFixed(2)} Keyword</span>
-    </div>
-    <div class="sb-answer">${answerHtml}</div>
-    <div class="sb-evidence-grid">${evHtml}</div>`;
+  // Scroll the paper container directly so the highlighted clause sits comfortably in view
+  const topPos = target.offsetTop - paper.offsetTop - 110;
+  paper.scrollTo({ top: Math.max(0, topPos), behavior: smoothScroll ? "smooth" : "auto" });
 
   if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     gsap.fromTo(
-      out.querySelectorAll(".sb-status, .sb-answer, .sb-ev-card"),
-      { y: 12, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.38, stagger: 0.06, ease: "power2.out" }
+      target.querySelector(".paper-clause-text"),
+      { opacity: 0.45 },
+      { opacity: 1, duration: 0.45, ease: "power2.out" }
     );
   }
+}
+
+function selectQuestion(docKey, qIndex, smoothScroll = true) {
+  const doc = SAMPLE_DOCS[docKey];
+  const accordion = document.getElementById("questionAccordion");
+  if (!accordion) return;
+
+  accordion.querySelectorAll(".q-item").forEach((item, idx) => {
+    item.classList.toggle("active", idx === qIndex);
+  });
+
+  const qObj = doc.questions[qIndex];
+  highlightClauseInPaper(qObj.clause, smoothScroll);
+
+  const activePanel = accordion.querySelector(".q-item.active .q-answer-panel");
+  if (activePanel && window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.fromTo(activePanel, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.28, ease: "power2.out" });
+  }
+}
+
+function loadSampleDoc(docKey, smoothScroll = false) {
+  activeDocKey = docKey;
+  const doc = SAMPLE_DOCS[docKey];
+
+  document.querySelectorAll(".doc-tab-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.doc === docKey);
+  });
+
+  renderDocumentViewer(docKey);
+
+  const accordion = document.getElementById("questionAccordion");
+  accordion.innerHTML = doc.questions.map((item, idx) => `
+    <div class="q-item" data-q-idx="${idx}">
+      <button type="button" class="q-trigger">${escapeHtml(item.q)}</button>
+      <div class="q-answer-panel">
+        <p>${escapeHtml(item.a)}</p>
+        <div class="q-clause-meta">
+          ${item.clause
+            ? `<span>From clause</span> <span class="clause-highlight-pill">${item.clause}</span> <span class="clause-score-tag">· ${item.score}</span>`
+            : `<span class="clause-guard-pill">Anti-Hallucination Guard</span> <span class="clause-score-tag">· No matching clause</span>`}
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  accordion.querySelectorAll(".q-trigger").forEach((btn, idx) => {
+    btn.addEventListener("click", () => selectQuestion(docKey, idx, true));
+  });
+
+  selectQuestion(docKey, doc.defaultQuestionIdx, smoothScroll);
 }
 
 function initModernMotion() {
@@ -197,7 +280,6 @@ function initModernMotion() {
     gsap.ticker.add(time => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
 
-    // Smooth anchor navigation
     document.querySelectorAll('a[href^="#"]').forEach(link => {
       link.addEventListener("click", e => {
         const target = document.querySelector(link.getAttribute("href"));
@@ -221,62 +303,30 @@ function initModernMotion() {
 
   // 3. Hero Editorial Stagger + Floating SVG Art
   gsap.from(".hero-copy > *", {
-    y: 22,
-    opacity: 0,
-    duration: 0.72,
-    stagger: 0.09,
-    ease: "power3.out",
-    clearProps: "transform"
+    y: 22, opacity: 0, duration: 0.72, stagger: 0.09, ease: "power3.out", clearProps: "transform"
   });
-  gsap.from(".hero-art", {
-    x: 24,
-    opacity: 0,
-    duration: 0.85,
-    delay: 0.18,
-    ease: "power3.out"
-  });
-  gsap.to(".hero-art svg", {
-    y: -7,
-    duration: 3.2,
-    repeat: -1,
-    yoyo: true,
-    ease: "sine.inOut"
-  });
+  gsap.from(".hero-art", { x: 24, opacity: 0, duration: 0.85, delay: 0.18, ease: "power3.out" });
+  gsap.to(".hero-art svg", { y: -7, duration: 3.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
 
   // 4. 5-Step Pipeline Choreography + Terracotta Line Draw
   gsap.from(".five-steps .step-col", {
-    y: 26,
-    opacity: 0,
-    duration: 0.6,
-    stagger: 0.08,
-    ease: "power2.out",
+    y: 26, opacity: 0, duration: 0.6, stagger: 0.08, ease: "power2.out",
     scrollTrigger: { trigger: ".five-steps", start: "top 82%", once: true }
   });
   gsap.from(".five-steps .step-rule", {
-    scaleX: 0,
-    duration: 0.65,
-    stagger: 0.08,
-    ease: "power2.out",
+    scaleX: 0, duration: 0.65, stagger: 0.08, ease: "power2.out",
     scrollTrigger: { trigger: ".five-steps", start: "top 82%", once: true }
   });
 
-  // 5. 3 Capability Cards + Navy Callout
+  // 5. 3 Capability Cards
   gsap.from(".three-cards .cream-card", {
-    y: 28,
-    opacity: 0,
-    duration: 0.65,
-    stagger: 0.1,
-    ease: "power3.out",
+    y: 28, opacity: 0, duration: 0.65, stagger: 0.1, ease: "power3.out",
     scrollTrigger: { trigger: ".three-cards", start: "top 82%", once: true }
   });
 
   // 6. End-to-End Flow Diagram Sequential Cascade
   gsap.from(".flow-diagram .flow-node, .flow-diagram .flow-arrow", {
-    y: 18,
-    opacity: 0,
-    duration: 0.45,
-    stagger: 0.06,
-    ease: "power2.out",
+    y: 18, opacity: 0, duration: 0.45, stagger: 0.06, ease: "power2.out",
     scrollTrigger: { trigger: ".flow-diagram", start: "top 84%", once: true }
   });
 
@@ -288,17 +338,11 @@ function initModernMotion() {
     const obj = { val: 0 };
 
     ScrollTrigger.create({
-      trigger: el,
-      start: "top 88%",
-      once: true,
+      trigger: el, start: "top 88%", once: true,
       onEnter: () => {
         gsap.to(obj, {
-          val: target,
-          duration: 1.15,
-          ease: "power2.out",
-          onUpdate: () => {
-            el.textContent = obj.val.toFixed(decimals) + suffix;
-          }
+          val: target, duration: 1.15, ease: "power2.out",
+          onUpdate: () => { el.textContent = obj.val.toFixed(decimals) + suffix; }
         });
       }
     });
@@ -306,11 +350,7 @@ function initModernMotion() {
 
   // 8. Footer Flow Strip Reveal
   gsap.from(".footer-flow .ff-box, .footer-flow .ff-arrow", {
-    y: 14,
-    opacity: 0,
-    duration: 0.45,
-    stagger: 0.05,
-    ease: "power2.out",
+    y: 14, opacity: 0, duration: 0.45, stagger: 0.05, ease: "power2.out",
     scrollTrigger: { trigger: ".footer-flow", start: "top 88%", once: true }
   });
 }
@@ -318,6 +358,12 @@ function initModernMotion() {
 document.addEventListener("DOMContentLoaded", () => {
   // Sync all Render live demo links
   document.querySelectorAll(".js-render-link").forEach(a => { a.href = RENDER_LIVE_URL; });
+
+  // Initialize 2-doc clause highlighter
+  document.querySelectorAll(".doc-tab-btn").forEach(btn => {
+    btn.addEventListener("click", () => loadSampleDoc(btn.dataset.doc, false));
+  });
+  loadSampleDoc("handbook", false);
 
   // Initialize GSAP + ScrollTrigger + Lenis motion
   initModernMotion();
@@ -346,28 +392,4 @@ document.addEventListener("DOMContentLoaded", () => {
       setTimeout(() => { btn.textContent = old; }, 1400);
     });
   });
-
-  // Sandbox interactions
-  document.querySelectorAll(".sample-pill").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.getElementById("sandboxInput").value = btn.dataset.q;
-      runSandbox(btn.dataset.q);
-    });
-  });
-
-  document.getElementById("sandboxForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const q = document.getElementById("sandboxInput").value.trim();
-    if (q) runSandbox(q);
-  });
-
-  const vS = document.getElementById("vecSlider");
-  const kS = document.getElementById("kwSlider");
-  const syncSliders = () => {
-    document.getElementById("vecVal").textContent = parseFloat(vS.value).toFixed(2);
-    document.getElementById("kwVal").textContent = parseFloat(kS.value).toFixed(2);
-    if (lastQuery) runSandbox(lastQuery);
-  };
-  vS.addEventListener("input", () => { kS.value = (1 - parseFloat(vS.value)).toFixed(2); syncSliders(); });
-  kS.addEventListener("input", () => { vS.value = (1 - parseFloat(kS.value)).toFixed(2); syncSliders(); });
 });
