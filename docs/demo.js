@@ -275,7 +275,11 @@ function initModernMotion() {
 
   // 1. Lenis Smooth Scroll synced with GSAP ScrollTrigger
   if (window.Lenis) {
-    const lenis = new Lenis({ duration: 1.05, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      prevent: node => Boolean(node && node.closest && node.closest(".paper-viewer-shell"))
+    });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add(time => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
@@ -289,6 +293,19 @@ function initModernMotion() {
         }
       });
     });
+  }
+
+  // Ensure mouse wheel & trackpad always scroll the paper document viewer directly
+  const paperShell = document.querySelector(".paper-viewer-shell");
+  const paperBody = document.getElementById("paperDocumentBody");
+  if (paperShell && paperBody) {
+    paperShell.addEventListener("wheel", e => {
+      const canScroll = paperBody.scrollHeight > paperBody.clientHeight;
+      if (!canScroll) return;
+      e.preventDefault();
+      e.stopPropagation();
+      paperBody.scrollTop += e.deltaY;
+    }, { passive: false });
   }
 
   // 2. Top Reading Progress Hairline

@@ -818,7 +818,7 @@ code {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 540px;
+  height: 460px;
 }
 
 .paper-wave-banner {
@@ -842,7 +842,6 @@ code {
   flex: 1;
   font-family: 'Source Serif 4', Georgia, serif;
   color: #1e293b;
-  scroll-behavior: smooth;
 }
 
 .paper-doc-title {
