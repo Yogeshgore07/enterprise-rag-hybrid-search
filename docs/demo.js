@@ -1,5 +1,5 @@
 // Update this constant if your Render deployment uses a different subdomain:
-const RENDER_LIVE_URL = "https://enterprise-rag-hybrid-search.onrender.com";
+const RENDER_LIVE_URL = "https://enterprise-rag-hybrid-search-1.onrender.com";
 
 const STOPWORDS = new Set([
   "a","an","the","is","are","was","were","be","been","being","have","has","had",

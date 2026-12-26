@@ -12,7 +12,7 @@ jobs:
     steps:
       - name: Ping Render /actuator/health
         env:
-          HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || 'https://enterprise-rag-hybrid-search.onrender.com/actuator/health' }}
+          HEALTH_URL: ${{ vars.RENDER_HEALTH_URL || 'https://enterprise-rag-hybrid-search-1.onrender.com/actuator/health' }}
         run: |
           echo "Pinging: $HEALTH_URL"
           STATUS=$(curl -s -o /tmp/health.json -w "%{http_code}" --max-time 60 "$HEALTH_URL" || echo "000")

@@ -9,7 +9,7 @@
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-06b6d4.svg)](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-> **Interactive Live Demo & Docs:** [`https://yogeshgore07.github.io/enterprise-rag-hybrid-search/`](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/) *(served from `/docs` via GitHub Pages)*
+> **Interactive Docs & Sandbox:** [`https://yogeshgore07.github.io/enterprise-rag-hybrid-search/`](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/) | **Live Render Backend:** [`https://enterprise-rag-hybrid-search-1.onrender.com/`](https://enterprise-rag-hybrid-search-1.onrender.com/)
 
 An enterprise-grade Retrieval-Augmented Generation (RAG) backend engineered in **Java 21**, **Spring Boot 3.4.x**, and **Spring AI 1.0.0** using a **split OpenAI-compatible provider architecture**: **Groq LPU** (`llama-3.3-70b-versatile`) for ultra-fast chat completions and **Google Gemini** (`gemini-embedding-001`, 1536 dims) for free high-precision text embeddings—with optional local **Ollama** (`EmbeddingGemma` + `Qwen 2.5`) support.
 
