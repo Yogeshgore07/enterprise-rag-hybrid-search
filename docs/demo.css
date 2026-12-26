@@ -556,6 +556,14 @@ code {
 }
 
 /* Band 6: 2x2 Hairline Quad + Editorial Table */
+.bench-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
 .metric-quad {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

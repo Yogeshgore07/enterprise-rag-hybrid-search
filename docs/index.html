@@ -363,30 +363,51 @@ LLM_PROVIDER=ollama</pre>
   <!-- BAND 6: BENCHMARKS & COMPARISON (Soft Sky Blue) -->
   <section id="benchmarks" class="band band-sky">
     <div class="container">
-      <p class="eyebrow">EVALUATION &amp; COMPARISON</p>
-      <h2 class="serif-title section-title">Verified Retrieval Benchmarks</h2>
+      <div class="bench-header">
+        <div>
+          <p class="eyebrow">EVALUATION &amp; BENCHMARK METHODOLOGY</p>
+          <h2 class="serif-title section-title">Verified Retrieval &amp; Speed Benchmarks</h2>
+          <p class="section-lead" style="margin-bottom:0;">
+            Measured by <code>RagPipelineBenchmarkTest</code> (JUnit 5) against <code>benchmark_dataset.json</code>:
+            <strong>4 enterprise documents</strong> (<code>security_policy.txt</code>, <code>architecture_rfc.txt</code>, <code>employee_benefits.csv</code>, <code>q3_financial_report.txt</code>)
+            chunked into <strong>12 section-aware chunks</strong> and evaluated across <strong>10 labeled queries</strong> (8 answerable + 2 out-of-scope).
+          </p>
+        </div>
+        <a href="Enterprise_RAG_Benchmark_Report.pdf" download class="btn-terracotta btn-lg">
+          Download Report (PDF) ↓
+        </a>
+      </div>
 
       <div class="metric-quad">
         <div class="quad-cell">
           <span class="quad-num">100.0%</span>
-          <h3 class="serif-sub">Recall @ 5 &amp; Precision @ 1</h3>
-          <p>Section-aware chunking + hybrid fusion retrieves the gold document at Rank #1 across the benchmark suite.</p>
+          <h3 class="serif-sub">Precision @ 1 &amp; Recall @ 5</h3>
+          <p>8 / 8 answerable queries hit the gold document at Rank #1 (up from 62.5% P@1 before 400-word section-aware chunking).</p>
         </div>
         <div class="quad-cell">
           <span class="quad-num">1.0000</span>
           <h3 class="serif-sub">Mean Reciprocal Rank (MRR)</h3>
-          <p>Improved from 0.8125 to 1.0000 after upgrading to 400-word heading-preserving section chunking.</p>
+          <p>Improved from 0.8125 to 1.0000 after isolating section headings and removing cross-section chunk bleed.</p>
         </div>
         <div class="quad-cell">
           <span class="quad-num">100.0%</span>
-          <h3 class="serif-sub">Citation Precision &amp; F1</h3>
-          <p>Every returned citation is verified against database chunk IDs, page numbers, and source text snippets.</p>
+          <h3 class="serif-sub">Citation Precision &amp; Hallucination Guard</h3>
+          <p>8 / 8 citations verified against source chunks and 2 / 2 out-of-scope queries (Mars orbit, 1994 World Cup) suppressed.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num">100.0%</span>
-          <h3 class="serif-sub">Hallucination Suppression</h3>
-          <p>Strict anti-extrapolation prompting blocks out-of-scope queries with zero fabricated claims.</p>
+          <span class="quad-num">1.10 ms · 23.3 docs/s</span>
+          <h3 class="serif-sub">In-Process Pipeline Speed (50 Queries)</h3>
+          <p>P50: 1 ms · P95/P99: 2 ms — Hybrid Retrieval 0.44 ms (40%), CI Mock LLM 0.40 ms (36%), Embed 0.14 ms (13%), Citation Verify 0.12 ms (11%).</p>
         </div>
+      </div>
+
+      <div class="navy-callout" style="margin-bottom: 34px;">
+        <span>
+          <strong>Transparent Benchmark Scope:</strong> The <code>1.10 ms</code> latency measures deterministic offline CI pipeline overhead (<code>MockEmbeddingService</code> + <code>MockLlmService</code>) so regressions are caught on every commit. In live production (<code>benchmark_rag.py</code>), end-to-end API speed is governed by LLM inference (~400–900 ms on Groq LPU or ~1.5–4.0 s on local Ollama <code>qwen2.5:7b</code>), while backend parsing, hybrid SQL fusion, and citation verification stay under 15 ms.
+        </span>
+        <a href="Enterprise_RAG_Benchmark_Report.pdf" target="_blank" rel="noopener" class="callout-link">
+          Read Full PDF ↗
+        </a>
       </div>
 
       <!-- Clean Editorial Comparison Table -->
