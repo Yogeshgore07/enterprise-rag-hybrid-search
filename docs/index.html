@@ -41,7 +41,7 @@
           <code>pgvector</code> + Full-Text Search hybrid retrieval—delivering strictly grounded answers with verified page-level citations.
         </p>
         <p class="hero-meta">
-          Java 21 · Spring Boot 3.4 · PostgreSQL 16 + pgvector · Ollama (EmbeddingGemma &amp; Qwen 2.5) · Groq LPU · Docker
+          Java 21 · Spring Boot 3.4 · Spring AI 1.0 (Groq LPU Chat + Gemini Embeddings) · PostgreSQL 16 + pgvector · Ollama · Docker
         </p>
         <div class="hero-cta-row">
           <a href="https://enterprise-rag-hybrid-search.onrender.com" target="_blank" rel="noopener" class="btn-terracotta btn-lg js-render-link">
@@ -113,7 +113,7 @@
           <span class="step-idx">03</span>
           <div class="step-rule"></div>
           <h3 class="serif-sub">Dense Embeddings</h3>
-          <p>Generates unit-normalized embeddings via local <strong>Ollama (EmbeddingGemma)</strong> or offline mock mode for CI.</p>
+          <p>Generates 1536-dim vectors via <strong>Spring AI + Google Gemini</strong> (<code>gemini-embedding-001</code>) or local <strong>Ollama</strong>.</p>
         </div>
         <div class="step-col">
           <span class="step-idx">04</span>
@@ -149,9 +149,9 @@
           <p>Executes HNSW cosine similarity and GIN full-text <code>ts_rank_cd</code> directly inside PostgreSQL 16, normalizing both score distributions to [0, 1] before weighted fusion.</p>
         </article>
         <article class="cream-card">
-          <span class="navy-pill">Pluggable AI</span>
-          <h3 class="serif-sub">Local Ollama or Cloud Groq</h3>
-          <p>Run 100% privately with local <strong>Ollama</strong> (<code>embeddinggemma</code> + <code>qwen2.5:7b</code>) or switch to ultra-low-latency <strong>Groq LPU</strong> inference using a single environment variable.</p>
+          <span class="navy-pill">Spring AI Split Config</span>
+          <h3 class="serif-sub">Groq Chat + Gemini Embeddings</h3>
+          <p>Uses <code>spring-ai-starter-model-openai</code> with independent endpoints: <strong>Groq LPU</strong> (<code>llama-3.3-70b-versatile</code>) for chat and <strong>Google Gemini</strong> (<code>gemini-embedding-001</code>, 1536d) for free embeddings, plus local <strong>Ollama</strong> fallback.</p>
         </article>
         <article class="cream-card">
           <span class="navy-pill">Enterprise Security</span>
@@ -188,7 +188,7 @@
         <div class="flow-arrow">→</div>
         <div class="flow-node">
           <span class="node-title">Query Embed</span>
-          <span class="node-sub">EmbeddingGemma</span>
+          <span class="node-sub">Gemini 001 (1536d)</span>
         </div>
         <div class="flow-arrow">→</div>
         <div class="flow-node flow-node-accent">
@@ -198,7 +198,7 @@
         <div class="flow-arrow">→</div>
         <div class="flow-node">
           <span class="node-title">Prompt + LLM</span>
-          <span class="node-sub">Qwen 2.5 / Groq</span>
+          <span class="node-sub">Groq Llama 3.3</span>
         </div>
         <div class="flow-arrow">→</div>
         <div class="flow-node">
@@ -242,7 +242,7 @@
         <button class="code-tab active" data-panel="panel-docker">01 · Run with Docker</button>
         <button class="code-tab" data-panel="panel-upload">02 · Ingest a Document</button>
         <button class="code-tab" data-panel="panel-query">03 · Query Hybrid RAG</button>
-        <button class="code-tab" data-panel="panel-ollama">04 · Local Ollama Mode</button>
+        <button class="code-tab" data-panel="panel-ollama">04 · Spring AI Split Config</button>
       </div>
 
       <!-- Panel 1: Docker -->
@@ -329,30 +329,31 @@ docker-compose up --build -d</pre>
         </div>
       </div>
 
-      <!-- Panel 4: Ollama -->
+      <!-- Panel 4: Spring AI Split Config -->
       <div class="code-panel" id="panel-ollama">
         <div class="code-split">
           <div class="code-card">
             <div class="code-card-top">
-              <span>.env · 100% local private stack</span>
+              <span>application.properties · Spring AI 1.0 Split</span>
               <button class="copy-btn" data-copy="code-ollama">Copy</button>
             </div>
-            <pre id="code-ollama"># Start stack with local Ollama container
-docker-compose --profile ollama up --build -d
+            <pre id="code-ollama"># Chat Completions -> Groq LPU
+spring.ai.openai.chat.base-url=https://api.groq.com/openai
+spring.ai.openai.chat.api-key=${GROQ_API_KEY}
+spring.ai.openai.chat.options.model=llama-3.3-70b-versatile
 
-# Pull EmbeddingGemma + Qwen 2.5 models
-docker exec -it rag-ollama ollama pull embeddinggemma
-docker exec -it rag-ollama ollama pull qwen2.5:7b
-
-# Set in .env:
-EMBEDDING_PROVIDER=ollama
-LLM_PROVIDER=ollama</pre>
+# Text Embeddings -> Google Gemini (Free OpenAI-compatible API)
+spring.ai.openai.embedding.base-url=https://generativelanguage.googleapis.com/v1beta/openai
+spring.ai.openai.embedding.api-key=${GEMINI_API_KEY}
+spring.ai.openai.embedding.embeddings-path=/embeddings
+spring.ai.openai.embedding.options.model=gemini-embedding-001
+spring.ai.openai.embedding.options.dimensions=1536</pre>
           </div>
           <div class="code-explain">
             <ol class="numbered-notes">
-              <li><strong>Air-gapped privacy:</strong> Documents and queries never leave your infrastructure when running Ollama locally.</li>
-              <li><strong>Cosine-preserving alignment:</strong> <code>OllamaEmbeddingService</code> automatically normalizes and aligns vectors to your <code>pgvector</code> column dimension.</li>
-              <li><strong>Cloud toggle:</strong> Flip <code>LLM_PROVIDER=groq</code> anytime for sub-second hosted inference.</li>
+              <li><strong>Zero global overrides:</strong> No global <code>spring.ai.openai.base-url</code> or <code>api-key</code> is set, keeping Groq chat and Gemini embedding clients strictly isolated.</li>
+              <li><strong>Native 1536-dim alignment:</strong> <code>gemini-embedding-001</code> outputs 1536 Matryoshka dimensions directly matching PostgreSQL <code>vector(1536)</code>.</li>
+              <li><strong>Live endpoint check:</strong> Call <code>GET /api/admin/ai-verify?live=true</code> to verify both Groq and Gemini respond cleanly without 404 or auth errors.</li>
             </ol>
           </div>
         </div>

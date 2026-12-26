@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.web.client.RestClient;
+import org.springframework.ai.chat.model.ChatModel;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class GroqLlmServiceTest {
 
     @Mock
-    private RestClient restClient;
+    private ChatModel chatModel;
 
     private RagProperties ragProperties;
     private GroqLlmService groqLlmService;
@@ -24,7 +24,7 @@ class GroqLlmServiceTest {
     @BeforeEach
     void setUp() {
         ragProperties = new RagProperties();
-        groqLlmService = new GroqLlmService(ragProperties, restClient);
+        groqLlmService = new GroqLlmService(ragProperties, chatModel);
     }
 
     @Test

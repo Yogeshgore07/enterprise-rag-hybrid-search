@@ -2,16 +2,18 @@
 
 [![Java](https://img.shields.io/badge/Java-21-orange.svg)](https://www.oracle.com/java/)
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.4.3-brightgreen.svg)](https://spring.io/projects/spring-boot)
+[![Spring AI](https://img.shields.io/badge/Spring%20AI-1.0.0%20Split-6db33f.svg)](https://spring.io/projects/spring-ai)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20%2B%20pgvector-blue.svg)](https://github.com/pgvector/pgvector)
-[![Ollama](https://img.shields.io/badge/Ollama-EmbeddingGemma%20%2B%20Qwen%202.5-purple.svg)](https://ollama.com/)
+[![Embeddings](https://img.shields.io/badge/Gemini-gemini--embedding--001-4285F4.svg)](https://ai.google.dev/)
+[![Chat](https://img.shields.io/badge/Groq-llama--3.3--70b-f55036.svg)](https://groq.com/)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-06b6d4.svg)](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-> **Interactive Live Demo (Zero-Backend Sandbox):** [`https://yogeshgore07.github.io/enterprise-rag-hybrid-search/`](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/) *(served from `/docs` via GitHub Pages)*
+> **Interactive Live Demo & Docs:** [`https://yogeshgore07.github.io/enterprise-rag-hybrid-search/`](https://yogeshgore07.github.io/enterprise-rag-hybrid-search/) *(served from `/docs` via GitHub Pages)*
 
-An enterprise-grade Retrieval-Augmented Generation (RAG) backend engineered in **Java 21** and **Spring Boot 3.4.x** that performs hybrid search over corporate documents (**PDF, DOCX, PPTX, XLSX, CSV, TXT**) using **section-aware chunking (up to 400 words)**, **Ollama EmbeddingGemma** embeddings, **PostgreSQL 16 + pgvector** cosine similarity, and **PostgreSQL Full-Text Search (TSVECTOR)** keyword boosting.
+An enterprise-grade Retrieval-Augmented Generation (RAG) backend engineered in **Java 21**, **Spring Boot 3.4.x**, and **Spring AI 1.0.0** using a **split OpenAI-compatible provider architecture**: **Groq LPU** (`llama-3.3-70b-versatile`) for ultra-fast chat completions and **Google Gemini** (`gemini-embedding-001`, 1536 dims) for free high-precision text embeddings—with optional local **Ollama** (`EmbeddingGemma` + `Qwen 2.5`) support.
 
-Answers are strictly grounded in retrieved documents with **verified page-level citations and snippet excerpts** from **Ollama (Qwen 2.5)** or **Groq LPU**, preventing hallucinations and ensuring enterprise compliance.
+Supports multi-format corporate documents (**PDF, DOCX, PPTX, XLSX, CSV, TXT**), **section-aware chunking (up to 400 words)**, **PostgreSQL 16 + pgvector** cosine similarity, and **PostgreSQL Full-Text Search (TSVECTOR)** keyword boosting with **verified page-level citations**.
 
 ---
 
@@ -109,9 +111,10 @@ Answers are strictly grounded in retrieved documents with **verified page-level 
    - Enforces both a 400-word ceiling (`rag.chunking.max-words=400`) and configurable token size/overlap while preserving document titles, page/slide/sheet numbers, and headings.
 3. **Multi-Format Document Parsing**:
    - Native extractors for **PDF** (Apache PDFBox 3.x with per-page tracking), **DOCX** (Apache POI XWPF), **PPTX** (Apache POI XSLF slides, tables & speaker notes), **XLSX** (Apache POI XSSF header-aware sheets), **TXT**, and **CSV** (OpenCSV).
-4. **Pluggable AI Providers (Local Ollama + Cloud Groq)**:
-   - **Embeddings**: Local **Ollama (`embeddinggemma`)** via `/api/embed` with cosine-preserving dimension alignment, plus offline deterministic `mock` for CI/tests.
-   - **LLMs**: Local **Ollama (`qwen2.5:7b`)** via `/api/chat`, ultra-fast **Groq** (`llama-3.3-70b-versatile` / `openai/gpt-oss-120b`), and offline `mock`.
+4. **Spring AI 1.0.0 Split Provider Architecture (Groq Chat + Gemini Embeddings)**:
+   - **Embeddings (`EmbeddingModel`)**: Google Gemini OpenAI-compatible API (`gemini-embedding-001` at `1536` dimensions via `https://generativelanguage.googleapis.com/v1beta/openai/embeddings`), plus optional local **Ollama (`embeddinggemma`)** and offline `mock` for CI.
+   - **Chat Completions (`ChatModel` / `ChatClient`)**: **Groq LPU** (`llama-3.3-70b-versatile` via `https://api.groq.com/openai`), plus optional local **Ollama (`qwen2.5:7b`)** and offline `mock`.
+   - **Live Split Verification**: `GET /api/admin/ai-verify?live=true` confirms both Groq chat and Gemini embeddings resolve cleanly with zero bean conflicts.
 5. **Strict Grounded Generation & Citation Verification**:
    - Anti-hallucination prompt constraints forbidding extrapolation.
    - Verifies and attaches citations with document name, page number, chunk ID, and exact textual snippet.

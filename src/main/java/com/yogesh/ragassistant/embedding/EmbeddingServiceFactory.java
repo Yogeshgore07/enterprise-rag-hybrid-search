@@ -15,15 +15,29 @@ import java.util.List;
 public class EmbeddingServiceFactory implements EmbeddingService {
 
     private final RagProperties ragProperties;
+    private final GeminiEmbeddingService geminiEmbeddingService;
     private final OllamaEmbeddingService ollamaEmbeddingService;
     private final MockEmbeddingService mockEmbeddingService;
 
     public EmbeddingService getActiveService() {
         String provider = ragProperties.getEmbedding().getProvider();
+
+        if ("mock".equalsIgnoreCase(provider)) {
+            return mockEmbeddingService;
+        }
+
         if ("ollama".equalsIgnoreCase(provider)) {
             return ollamaEmbeddingService;
         }
-        return mockEmbeddingService;
+
+        // Default: Google Gemini OpenAI-compatible API via Spring AI EmbeddingModel
+        String apiKey = ragProperties.getEmbedding().getGemini().getApiKey();
+        if (apiKey == null || apiKey.isBlank() || "not-configured".equals(apiKey)) {
+            log.warn("GEMINI_API_KEY is not configured. Falling back to MockEmbeddingService.");
+            return mockEmbeddingService;
+        }
+
+        return geminiEmbeddingService;
     }
 
     @Override

@@ -32,9 +32,17 @@ public class RagProperties {
     @Getter
     @Setter
     public static class Embedding {
-        private String provider = "mock";  // ollama, mock
+        private String provider = "gemini";  // gemini, ollama, mock
         private int dimension = 1536;
+        private Gemini gemini = new Gemini();
         private Ollama ollama = new Ollama();
+
+        @Getter
+        @Setter
+        public static class Gemini {
+            private String apiKey;
+            private String model = "gemini-embedding-001";
+        }
 
         @Getter
         @Setter
@@ -57,7 +65,7 @@ public class RagProperties {
         @Setter
         public static class Groq {
             private String apiKey;
-            private String model = "openai/gpt-oss-120b";
+            private String model = "llama-3.3-70b-versatile";
             private String baseUrl = "https://api.groq.com/openai/v1";
         }
 

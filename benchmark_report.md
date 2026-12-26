@@ -1,6 +1,7 @@
 # Enterprise RAG Benchmark Report
 
-- **Test Suite:** `RagPipelineBenchmarkTest` (JUnit 5, deterministic CI evaluation)
+- **Test Suite:** `RagPipelineBenchmarkTest` + `SpringAiSplitConfigTest` + `DocumentParsersAndSectionChunkingTest` (JUnit 5)
+- **AI Stack:** Spring AI 1.0.0 Split Config — Groq LPU (`llama-3.3-70b-versatile`) Chat + Google Gemini (`gemini-embedding-001`, 1536d) Embeddings (with optional local Ollama `EmbeddingGemma` + `Qwen 2.5`)
 - **Dataset:** `src/test/resources/testdata/benchmark_dataset.json` (4 enterprise documents, 12 section-aware chunks, 10 labeled queries)
 - **Downloadable PDF:** [`docs/Enterprise_RAG_Benchmark_Report.pdf`](docs/Enterprise_RAG_Benchmark_Report.pdf)
 
