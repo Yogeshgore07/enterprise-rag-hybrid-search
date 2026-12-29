@@ -404,48 +404,66 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
 
       <div class="navy-callout" style="margin-bottom: 34px;">
         <span>
-          <strong>Transparent Benchmark Scope:</strong> All 35 JUnit tests run deterministically offline in CI (<code>MockEmbeddingService</code> + <code>MockLlmService</code>) so regressions are caught on every commit. In live production (<code>benchmark_rag.py</code>), end-to-end API latency is governed by LLM inference (~400–900 ms on Groq LPU or ~1.5–4.0 s on local Ollama <code>qwen2.5:7b</code>), while backend parsing, RRF hybrid SQL fusion, and citation verification stay under 15 ms.
+          <strong>Transparent Benchmark Scope:</strong> All 36 JUnit tests (including the 600-case scale suite) run deterministically offline in CI (<code>MockEmbeddingService</code> + <code>MockLlmService</code>) so regressions are caught on every commit. In live production (<code>benchmark_rag.py</code>), end-to-end API latency is governed by LLM inference (~400–900 ms on Groq LPU or ~1.5–4.0 s on local Ollama <code>qwen2.5:7b</code>), while backend parsing, RRF hybrid SQL fusion, and citation verification stay under 15 ms.
         </span>
         <a href="Enterprise_RAG_Benchmark_Report.pdf" target="_blank" rel="noopener" class="callout-link">
           Read Full V2 PDF ↗
         </a>
       </div>
 
-      <!-- Clean Editorial Comparison Table -->
+      <!-- 600-Case Head-to-Head Ablation Table -->
       <div class="table-wrap">
         <table class="editorial-table">
           <thead>
             <tr>
-              <th>DIMENSION</th>
-              <th>PURE VECTOR SEARCH</th>
-              <th>PURE KEYWORD (FTS)</th>
-              <th>THIS HYBRID RAG ENGINE</th>
+              <th>600-CASE BENCHMARK CATEGORY (50 DOCS · 350 CHUNKS)</th>
+              <th>CASES</th>
+              <th>BASELINE (NO PRIOR / PREFIX / NAIVE RRF)</th>
+              <th>V2 (RRF + SECTION PRIOR + RAW GATE + QUERY SNIPPET)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Synonyms &amp; Intent</strong></td>
-              <td>Strong</td>
-              <td>Weak (misses paraphrases)</td>
-              <td><strong>Strong (EmbeddingGemma + pgvector)</strong></td>
+              <td><strong>Exact Policy Code Lookup P@1</strong></td>
+              <td>150</td>
+              <td>150 / 150 (100.0%)</td>
+              <td><strong>150 / 150 (100.0%)</strong></td>
             </tr>
             <tr>
-              <td><strong>Exact Codes / SKUs</strong></td>
-              <td>Often missed</td>
-              <td>Strong</td>
-              <td><strong>Strong (GIN TSVECTOR boost)</strong></td>
+              <td><strong>Decoy Trap Governing-Clause P@1</strong> (Changelog / Footnote / TOC)</td>
+              <td>150</td>
+              <td>50 / 150 (33.3%)</td>
+              <td><strong>100 / 150 (66.7%)</strong> — 2× lift</td>
             </tr>
             <tr>
-              <td><strong>Section Integrity</strong></td>
-              <td>Fixed token cuts</td>
-              <td>Page-level only</td>
-              <td><strong>Heading-aware ≤400-word chunks</strong></td>
+              <td><strong>Paraphrased / Low-Overlap P@1</strong></td>
+              <td>100</td>
+              <td>100 / 100 (100.0%)</td>
+              <td><strong>100 / 100 (100.0%)</strong></td>
             </tr>
             <tr>
-              <td><strong>Hallucination Control</strong></td>
-              <td>Unverified LLM output</td>
-              <td>No synthesis</td>
-              <td><strong>Strict grounding + Citation Verifier</strong></td>
+              <td><strong>Overall MRR</strong> (400 ranked queries)</td>
+              <td>400</td>
+              <td>0.6875</td>
+              <td><strong>0.8958</strong> (+0.2083 MRR)</td>
+            </tr>
+            <tr>
+              <td><strong>Late-Chunk Snippet Visibility</strong> (clause past char 250)</td>
+              <td>100</td>
+              <td>0 / 100 (0.0%)</td>
+              <td><strong>100 / 100 (100.0%)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Out-of-Scope Abstention</strong> (Hallucination Guard)</td>
+              <td>100</td>
+              <td>37 / 100 (37.0% naive RRF)</td>
+              <td><strong>99 / 100 (99.0%)</strong></td>
+            </tr>
+            <tr>
+              <td><strong>In-Process Retrieval Latency</strong> (600 queries × 350 chunks)</td>
+              <td>600</td>
+              <td>—</td>
+              <td><strong>Avg 2.91 ms · P50 2.69 ms · P95 4.04 ms · P99 7.35 ms</strong></td>
             </tr>
           </tbody>
         </table>
@@ -468,20 +486,20 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
           <div class="release-top">
             <div class="release-badges">
               <span class="release-tag release-tag-latest">v2.0 · LATEST</span>
-              <span class="release-commit">commit 72fd6f5</span>
+              <span class="release-commit">commit 85d8084</span>
             </div>
-            <span class="release-status">35 / 35 JUnit Tests Passing</span>
+            <span class="release-status">36 / 36 JUnit Tests · 600-Case Suite</span>
           </div>
-          <h3 class="serif-sub">V2 — Adversarial Hardening, RRF &amp; Conflict Verification</h3>
+          <h3 class="serif-sub">V2 — 600-Case Scale Benchmark, RRF &amp; Section-Type Priors</h3>
           <ul class="release-list">
-            <li><strong>Section-Type Priors (<code>section_type</code> + <code>classifier_version</code>):</strong> Classifies <code>GOVERNING_CLAUSE</code> vs. <code>CHANGELOG</code> / <code>FOOTNOTE</code> / <code>TOC</code> on ingestion &amp; reindexing—boosting decoy-trap Governing-Clause P@1 from <strong>12.5% → 100.0%</strong> (MRR <strong>0.8846 → 1.0000</strong>).</li>
-            <li><strong>Reciprocal Rank Fusion (RRF, <code>k=60</code>) + <code>TSVECTOR</code> <code>setweight</code>:</strong> Weights heading matches (<code>'A'</code>) over body text (<code>'B'</code>) and adds a raw-score abstention floor on RRF (<strong>6/6 out-of-scope blocked</strong>).</li>
-            <li><strong>Query-Centered Snippets &amp; Full-Chunk Conflict Detection:</strong> Lifted late-chunk visibility past char 250 from <code>9/25</code> &amp; <code>3/25</code> to <strong>25/25</strong>, caught <strong>20/20</strong> hidden cross-chunk conflicts, and isolated <strong>10/10</strong> same-title / different-<code>documentId</code> controls.</li>
+            <li><strong>600-Case Scale Evaluation (50 Docs · 350 Chunks):</strong> Lifted 400-query MRR from <strong>0.6875 → 0.8958</strong> (+0.2083), doubled 150-case Decoy Trap P@1 (<strong>33.3% → 66.7%</strong>), and achieved <strong>2.91 ms</strong> avg retrieval latency (P95: <code>4.04 ms</code>).</li>
+            <li><strong>Reciprocal Rank Fusion (RRF, <code>k=60</code>) + <code>TSVECTOR</code> <code>setweight</code>:</strong> Weights heading matches (<code>'A'</code>) over body text (<code>'B'</code>) and adds a raw-score abstention floor on RRF—lifting 100-case out-of-scope abstention from <strong>37% → 99%</strong>.</li>
+            <li><strong>Query-Centered Snippets &amp; Full-Chunk Conflict Detection:</strong> Lifted 100-case late-chunk snippet visibility past char 250 from <strong>0% → 100%</strong>, caught <strong>20/20</strong> hidden cross-chunk conflicts, and isolated <strong>10/10</strong> same-title / different-<code>documentId</code> controls.</li>
             <li><strong>PDFBox Layout-Aware Heading Detection:</strong> Structurally detects larger/bold visual headings in messy PDFs without Markdown syntax.</li>
-            <li><strong>Community PR #1 + 38-Query Adversarial Suite:</strong> Merged 132 paired citation provenance vs. factual agreement controls (PR #1) alongside <code>RagPipelineV2BenchmarkTest</code> (8 docs · 31 chunks · 38 queries).</li>
+            <li><strong>Community PR #1 + Curated Adversarial Suite:</strong> Merged 132 paired citation provenance vs. factual agreement controls (PR #1) alongside <code>RagPipelineV2BenchmarkTest</code> &amp; <code>RagPipelineScaleBenchmarkTest</code>.</li>
           </ul>
           <div class="release-links">
-            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/commit/72fd6f5" target="_blank" rel="noopener" class="rel-link">Commit 72fd6f5 ↗</a>
+            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/commit/85d8084" target="_blank" rel="noopener" class="rel-link">Commit 85d8084 ↗</a>
             <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/pull/1" target="_blank" rel="noopener" class="rel-link">Merged PR #1 ↗</a>
             <a href="Enterprise_RAG_Benchmark_Report.pdf" download class="rel-link rel-link-accent">V2 Benchmark PDF ↓</a>
             <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/blob/main/benchmark_report.md" target="_blank" rel="noopener" class="rel-link">Markdown Report ↗</a>
