@@ -266,7 +266,7 @@ docker-compose up --build -d</pre>
             <ol class="numbered-notes">
               <li><strong>Zero manual DB setup:</strong> <code>DatabaseInitializer</code> enables <code>pgvector</code>, creates HNSW &amp; GIN indexes, and seeds default users automatically.</li>
               <li><strong>Interactive Swagger UI:</strong> Inspect and test all endpoints at <code>http://localhost:8080/swagger-ui.html</code>.</li>
-              <li><strong>Default credentials:</strong> <code>admin@company.com</code> / <code>Password@123</code>.</li>
+              <li><strong>Authentication:</strong> Create an account via <code>POST /api/auth/register</code> (or sign in via the web UI) and pass your Basic Auth credentials on API calls.</li>
             </ol>
           </div>
         </div>
@@ -281,7 +281,7 @@ docker-compose up --build -d</pre>
               <button class="copy-btn" data-copy="code-upload">Copy</button>
             </div>
             <pre id="code-upload">curl -X POST https://enterprise-rag-hybrid-search-1.onrender.com/api/documents/upload \
-  -u admin@company.com:Password@123 \
+  -u YOUR_EMAIL:YOUR_PASSWORD \
   -F "file=@Corporate_Security_Policy.pdf" \
   -F "title=Corporate Security Policy"</pre>
           </div>
@@ -304,7 +304,7 @@ docker-compose up --build -d</pre>
               <button class="copy-btn" data-copy="code-query">Copy</button>
             </div>
             <pre id="code-query">curl -X POST https://enterprise-rag-hybrid-search-1.onrender.com/api/chat/query \
-  -u user@company.com:Password@123 \
+  -u YOUR_EMAIL:YOUR_PASSWORD \
   -H "Content-Type: application/json" \
   -d '{
     "query": "What is the API key rotation policy?",
