@@ -70,11 +70,13 @@ public class DatabaseInitializer implements CommandLineRunner {
                     END $$;
                 """);
 
-                // 4. Trigger function for tsvector search_vector
+                // 4. Trigger function for weighted tsvector search_vector (Heading = Weight A, Body = Weight B)
                 executeSqlQuietly("search_vector trigger function", """
                     CREATE OR REPLACE FUNCTION document_chunks_search_vector_trigger() RETURNS trigger AS $$
                     BEGIN
-                        NEW.search_vector := to_tsvector('english', COALESCE(NEW.chunk_text, ''));
+                        NEW.search_vector :=
+                            setweight(to_tsvector('english', COALESCE(NEW.metadata->>'heading', '')), 'A') ||
+                            setweight(to_tsvector('english', COALESCE(NEW.chunk_text, '')), 'B');
                         RETURN NEW;
                     END
                     $$ LANGUAGE plpgsql;

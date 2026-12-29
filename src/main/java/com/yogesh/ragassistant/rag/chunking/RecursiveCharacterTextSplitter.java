@@ -98,6 +98,7 @@ public class RecursiveCharacterTextSplitter {
 
                 int tokens = TokenUtils.estimateTokenCount(trimmed);
                 int words = countWords(trimmed);
+                SectionType sectionType = SectionType.classify(sectionHeading, trimmed);
 
                 ChunkWithMetadata chunk = ChunkWithMetadata.builder()
                         .chunkIndex(chunkIdx++)
@@ -108,7 +109,9 @@ public class RecursiveCharacterTextSplitter {
                         .tokenCount(tokens)
                         .additionalMetadata(Map.of(
                                 "wordCount", words,
-                                "sectionAware", sectionAware
+                                "sectionAware", sectionAware,
+                                "sectionType", sectionType.name(),
+                                "classifierVersion", SectionType.CLASSIFIER_VERSION
                         ))
                         .build();
 

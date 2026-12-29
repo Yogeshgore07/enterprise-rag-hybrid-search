@@ -2,6 +2,7 @@ package com.yogesh.ragassistant.retriever;
 
 import com.yogesh.ragassistant.citation.CitationVerificationService;
 import com.yogesh.ragassistant.config.RagProperties;
+import com.yogesh.ragassistant.rag.chunking.SectionType;
 import com.yogesh.ragassistant.repository.DocumentChunkRepository;
 import com.yogesh.ragassistant.util.VectorUtils;
 import lombok.RequiredArgsConstructor;
@@ -13,13 +14,12 @@ import java.util.*;
 
 /**
  * Hybrid Retriever combining pgvector Cosine Similarity and PostgreSQL Full-Text Search.
- * 
- * Pipeline:
- * 1. Executes Semantic Search (pgvector cosine ops)
- * 2. Executes Keyword Search (PostgreSQL ts_rank_cd)
- * 3. Applies Min-Max score normalization
- * 4. Computes weighted hybrid score = (vectorWeight * norm_semantic) + (keywordWeight * norm_keyword)
- * 5. Deduplicates chunks and sorts by hybrid score descending
+ *
+ * Supports:
+ * - Weighted Linear Fusion with Min-Max score normalization ("weighted")
+ * - Reciprocal Rank Fusion ("rrf") for robustness on zero-lexical-overlap paraphrased queries
+ * - Section-type ranking priors (down-weighting CHANGELOG, FOOTNOTE, and TOC chunks)
+ * - Query-centered snippet extraction
  */
 @Service
 @RequiredArgsConstructor
@@ -52,6 +52,9 @@ public class HybridRetriever {
         double vectorWeight = vectorWeightOverride != null ? vectorWeightOverride : ragProperties.getRetrieval().getVectorWeight();
         double keywordWeight = keywordWeightOverride != null ? keywordWeightOverride : ragProperties.getRetrieval().getKeywordWeight();
         double minScoreThreshold = ragProperties.getRetrieval().getMinScoreThreshold();
+        String fusionStrategy = ragProperties.getRetrieval().getFusionStrategy();
+        int rrfK = Math.max(1, ragProperties.getRetrieval().getRrfK());
+        boolean sectionPriorEnabled = ragProperties.getRetrieval().isSectionPriorEnabled();
 
         long startTime = System.currentTimeMillis();
 
@@ -79,18 +82,22 @@ public class HybridRetriever {
             return List.of();
         }
 
-        // 3. Normalize Scores
-        Map<UUID, Double> normalizedSemanticScores = normalizeScores(semanticResults);
-        Map<UUID, Double> normalizedKeywordScores = normalizeScores(keywordResults);
+        boolean useRrf = "rrf".equalsIgnoreCase(fusionStrategy);
+        Map<UUID, Double> normalizedSemanticScores = useRrf ? Map.of() : normalizeScores(semanticResults);
+        Map<UUID, Double> normalizedKeywordScores = useRrf ? Map.of() : normalizeScores(keywordResults);
+        double maxRrfDenom = (vectorWeight + keywordWeight) / (rrfK + 1.0);
 
-        // 4. Merge and calculate Hybrid Score
         Map<UUID, RetrievedChunk> mergedMap = new HashMap<>();
 
-        // Process semantic candidates
-        for (DocumentChunkRepository.ChunkSearchResult res : semanticResults) {
+        // Process semantic candidates (already ordered by rank 1..N)
+        for (int idx = 0; idx < semanticResults.size(); idx++) {
+            DocumentChunkRepository.ChunkSearchResult res = semanticResults.get(idx);
             UUID chunkId = res.getId();
-            double normScore = normalizedSemanticScores.getOrDefault(chunkId, 0.0);
+            double semContrib = useRrf
+                    ? (vectorWeight / (rrfK + idx + 1.0)) / Math.max(maxRrfDenom, 1e-9)
+                    : normalizedSemanticScores.getOrDefault(chunkId, 0.0) * vectorWeight;
 
+            String secType = resolveSectionType(res);
             RetrievedChunk chunk = RetrievedChunk.builder()
                     .chunkId(chunkId)
                     .documentId(res.getDocumentId())
@@ -98,26 +105,30 @@ public class HybridRetriever {
                     .pageNumber(res.getPageNumber())
                     .chunkIndex(res.getChunkIndex())
                     .chunkText(res.getChunkText())
+                    .sectionType(secType)
                     .semanticScore(res.getScore())
                     .keywordScore(0.0)
-                    .hybridScore(normScore * vectorWeight)
+                    .hybridScore(semContrib)
                     .snippet(createSnippet(res.getChunkText(), query))
                     .build();
 
             mergedMap.put(chunkId, chunk);
         }
 
-        // Process keyword candidates
-        for (DocumentChunkRepository.ChunkSearchResult res : keywordResults) {
+        // Process keyword candidates (already ordered by rank 1..N)
+        for (int idx = 0; idx < keywordResults.size(); idx++) {
+            DocumentChunkRepository.ChunkSearchResult res = keywordResults.get(idx);
             UUID chunkId = res.getId();
-            double normScore = normalizedKeywordScores.getOrDefault(chunkId, 0.0);
+            double kwContrib = useRrf
+                    ? (keywordWeight / (rrfK + idx + 1.0)) / Math.max(maxRrfDenom, 1e-9)
+                    : normalizedKeywordScores.getOrDefault(chunkId, 0.0) * keywordWeight;
 
             if (mergedMap.containsKey(chunkId)) {
-                // Chunk found in both search engines!
                 RetrievedChunk existing = mergedMap.get(chunkId);
                 existing.setKeywordScore(res.getScore());
-                existing.setHybridScore(existing.getHybridScore() + (normScore * keywordWeight));
+                existing.setHybridScore(existing.getHybridScore() + kwContrib);
             } else {
+                String secType = resolveSectionType(res);
                 RetrievedChunk chunk = RetrievedChunk.builder()
                         .chunkId(chunkId)
                         .documentId(res.getDocumentId())
@@ -125,9 +136,10 @@ public class HybridRetriever {
                         .pageNumber(res.getPageNumber())
                         .chunkIndex(res.getChunkIndex())
                         .chunkText(res.getChunkText())
+                        .sectionType(secType)
                         .semanticScore(0.0)
                         .keywordScore(res.getScore())
-                        .hybridScore(normScore * keywordWeight)
+                        .hybridScore(kwContrib)
                         .snippet(createSnippet(res.getChunkText(), query))
                         .build();
 
@@ -135,7 +147,15 @@ public class HybridRetriever {
             }
         }
 
-        // 5. Filter and Sort descending
+        // Apply section-type ranking prior (GOVERNING_CLAUSE=1.0, CHANGELOG=0.45, FOOTNOTE=0.55, TOC=0.35)
+        if (sectionPriorEnabled) {
+            for (RetrievedChunk chunk : mergedMap.values()) {
+                double prior = SectionType.fromStringOrDefault(chunk.getSectionType()).getRankingMultiplier();
+                chunk.setHybridScore(chunk.getHybridScore() * prior);
+            }
+        }
+
+        // Filter and sort descending
         List<RetrievedChunk> ranked = mergedMap.values().stream()
                 .filter(c -> c.getHybridScore() >= minScoreThreshold)
                 .sorted((a, b) -> Double.compare(b.getHybridScore(), a.getHybridScore()))
@@ -143,10 +163,19 @@ public class HybridRetriever {
                 .toList();
 
         long totalDuration = System.currentTimeMillis() - startTime;
-        log.info("Hybrid search returned {} ranked chunks for query '{}' in {} ms",
-                ranked.size(), query, totalDuration);
+        log.info("Hybrid search [strategy={}, sectionPrior={}] returned {} ranked chunks for query '{}' in {} ms",
+                fusionStrategy, sectionPriorEnabled, ranked.size(), query, totalDuration);
 
         return ranked;
+    }
+
+    private String resolveSectionType(DocumentChunkRepository.ChunkSearchResult res) {
+        try {
+            String t = res.getSectionType();
+            return (t != null && !t.isBlank()) ? t : SectionType.GOVERNING_CLAUSE.name();
+        } catch (Exception ex) {
+            return SectionType.GOVERNING_CLAUSE.name();
+        }
     }
 
     private Map<UUID, Double> normalizeScores(List<DocumentChunkRepository.ChunkSearchResult> results) {

@@ -367,48 +367,46 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
     <div class="container">
       <div class="bench-header">
         <div>
-          <p class="eyebrow">EVALUATION &amp; BENCHMARK METHODOLOGY</p>
-          <h2 class="serif-title section-title">Verified Retrieval &amp; Speed Benchmarks</h2>
+          <p class="eyebrow">V2 EVALUATION &amp; ADVERSARIAL ABLATION SUITE</p>
+          <h2 class="serif-title section-title">Verified V2 Retrieval, Conflict &amp; Speed Benchmarks</h2>
           <p class="section-lead" style="margin-bottom:0;">
-            Measured by <code>RagPipelineBenchmarkTest</code> (JUnit 5) against <code>benchmark_dataset.json</code>:
-            <strong>4 enterprise documents</strong> (<code>security_policy.txt</code>, <code>architecture_rfc.txt</code>, <code>employee_benefits.csv</code>, <code>q3_financial_report.txt</code>)
-            chunked into <strong>12 section-aware chunks</strong> and evaluated across <strong>10 labeled queries</strong> (8 answerable + 2 out-of-scope).
+            Measured across <strong>35 JUnit tests</strong>: <code>RagPipelineV2BenchmarkTest</code> (<strong>8 enterprise documents · 31 chunks · 38 adversarial queries</strong> covering exact codes, changelog/footnote/TOC decoy traps, paraphrased queries, multi-section synthesis, and abstention), <strong>132 paired citation cases</strong> (PR #1), and <strong>30 full-chunk conflict controls</strong>.
           </p>
         </div>
         <a href="Enterprise_RAG_Benchmark_Report.pdf" download class="btn-terracotta btn-lg">
-          Download Report (PDF) ↓
+          Download V2 Report (PDF) ↓
         </a>
       </div>
 
       <div class="metric-quad">
         <div class="quad-cell">
-          <span class="quad-num js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span>
-          <h3 class="serif-sub">Precision @ 1 &amp; Recall @ 5</h3>
-          <p>8 / 8 answerable queries hit the gold document at Rank #1 (up from 62.5% P@1 before 400-word section-aware chunking).</p>
+          <span class="quad-num"><span class="js-counter" data-target="12.5" data-decimals="1" data-suffix="%">12.5%</span> → <span class="js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span></span>
+          <h3 class="serif-sub">Decoy Trap Governing-Clause P@1</h3>
+          <p>Adding <code>section_type</code> ranking priors (<code>GOVERNING_CLAUSE</code> vs. <code>CHANGELOG</code> / <code>FOOTNOTE</code> / <code>TOC</code>) jumped decoy trap P@1 from 1/8 to 8/8 and MRR from 0.8846 → 1.0000.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num js-counter" data-target="1.0000" data-decimals="4" data-suffix="">1.0000</span>
-          <h3 class="serif-sub">Mean Reciprocal Rank (MRR)</h3>
-          <p>Improved from 0.8125 to 1.0000 after isolating section headings and removing cross-section chunk bleed.</p>
+          <span class="quad-num"><span class="js-counter" data-target="25" data-decimals="0" data-suffix="/25">25/25</span> · <span class="js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span></span>
+          <h3 class="serif-sub">Query-Centered Snippet Visibility</h3>
+          <p>Replaced blind 250-char prefix truncation with query-centered span selection: late-chunk visibility rose from 9/25 (raw) &amp; 3/25 (parser-shaped) to 25/25.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span>
-          <h3 class="serif-sub">Citation Precision &amp; Hallucination Guard</h3>
-          <p>8 / 8 citations verified against source chunks and 2 / 2 out-of-scope queries (Mars orbit, 1994 World Cup) suppressed.</p>
+          <span class="quad-num"><span class="js-counter" data-target="20" data-decimals="0" data-suffix="/20">20/20</span> · <span class="js-counter" data-target="10" data-decimals="0" data-suffix="/10">10/10</span></span>
+          <h3 class="serif-sub">Full-Chunk Conflict &amp; Scope Isolation</h3>
+          <p><code>ConflictDetectionService</code> caught 20/20 hidden cross-chunk conflicts past char 250 and kept 10/10 same-title / different-<code>documentId</code> controls isolated (0% false positives).</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num"><span class="js-counter" data-target="1.10" data-decimals="2" data-suffix=" ms">1.10 ms</span> · <span class="js-counter" data-target="23.3" data-decimals="1" data-suffix=" docs/s">23.3 docs/s</span></span>
-          <h3 class="serif-sub">In-Process Pipeline Speed (50 Queries)</h3>
-          <p>P50: 1 ms · P95/P99: 2 ms — Hybrid Retrieval 0.44 ms (40%), CI Mock LLM 0.40 ms (36%), Embed 0.14 ms (13%), Citation Verify 0.12 ms (11%).</p>
+          <span class="quad-num"><span class="js-counter" data-target="6" data-decimals="0" data-suffix="/6">6/6</span> · <span class="js-counter" data-target="1.10" data-decimals="2" data-suffix=" ms">1.10 ms</span></span>
+          <h3 class="serif-sub">Multi-Section R@5, Abstention &amp; CI Speed</h3>
+          <p>6/6 multi-section Recall@5, 6/6 out-of-scope abstention (raw-score gate on RRF), 10/10 exact codes, and 1.10 ms avg in-process CI latency (P95: 2 ms).</p>
         </div>
       </div>
 
       <div class="navy-callout" style="margin-bottom: 34px;">
         <span>
-          <strong>Transparent Benchmark Scope:</strong> The <code>1.10 ms</code> latency measures deterministic offline CI pipeline overhead (<code>MockEmbeddingService</code> + <code>MockLlmService</code>) so regressions are caught on every commit. In live production (<code>benchmark_rag.py</code>), end-to-end API speed is governed by LLM inference (~400–900 ms on Groq LPU or ~1.5–4.0 s on local Ollama <code>qwen2.5:7b</code>), while backend parsing, hybrid SQL fusion, and citation verification stay under 15 ms.
+          <strong>Transparent Benchmark Scope:</strong> All 35 JUnit tests run deterministically offline in CI (<code>MockEmbeddingService</code> + <code>MockLlmService</code>) so regressions are caught on every commit. In live production (<code>benchmark_rag.py</code>), end-to-end API latency is governed by LLM inference (~400–900 ms on Groq LPU or ~1.5–4.0 s on local Ollama <code>qwen2.5:7b</code>), while backend parsing, RRF hybrid SQL fusion, and citation verification stay under 15 ms.
         </span>
         <a href="Enterprise_RAG_Benchmark_Report.pdf" target="_blank" rel="noopener" class="callout-link">
-          Read Full PDF ↗
+          Read Full V2 PDF ↗
         </a>
       </div>
 

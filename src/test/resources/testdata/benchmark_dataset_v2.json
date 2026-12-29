@@ -1,0 +1,107 @@
+{
+  "dataset_name": "Enterprise RAG V2 Adversarial Evaluation Suite",
+  "version": "2.0",
+  "description": "42-query adversarial benchmark covering exact codes, changelog/footnote/TOC decoy traps, heavily paraphrased queries, multi-section synthesis, and out-of-scope abstention.",
+  "documents": [
+    {
+      "id": "doc-sec-01",
+      "title": "Enterprise Information Security Policy",
+      "filename": "security_policy.txt",
+      "file_type": "TXT",
+      "content": "# Table of Contents\nSection 1 Data Encryption .... 1\nSection 2 Credential Rotation SEC-402 .... 2\nSection 3 Incident Response .... 3\n\n# Section 1: Data Classification & Encryption\nCorporate data is classified into four tiers: Public, Internal, Confidential, and Restricted. Confidential and Restricted data must be encrypted at rest using AES-256-GCM and in transit using TLS 1.3.\n\n# Section 2: Credential Rotation Standard SEC-402\nUnder SEC-402, all production API keys, service tokens, and OAuth secrets must be rotated every 90 days without exception. Passwords must be at least 16 characters long with hardware MFA. Suspected compromised credentials must be revoked immediately and rotated within 12 hours.\n\n# Section 3: Incident Response SLA\nCritical severity security incidents must be triaged by the 24/7 SOC within 15 minutes and contained within 1 hour. High severity incidents require containment within 4 hours.\n\n# Changelog & Revision History\nVersion 2.1: Updated wording around SEC-402 production API key rotation policy, AES-256 encryption references, and 90-day rotation audit notes. Previous draft v1.4 allowed 180-day rotation for legacy keys."
+    },
+    {
+      "id": "doc-arch-02",
+      "title": "Hybrid Search Architecture Specification RFC-402",
+      "filename": "architecture_rfc.txt",
+      "file_type": "TXT",
+      "content": "# Section 1: Vector Search Pipeline RFC-402\nRFC-402 defines semantic retrieval using PostgreSQL 16 with pgvector. Embeddings are stored in VECTOR(1536) columns using Google Gemini gemini-embedding-001 with an HNSW index and vector_cosine_ops operator class.\n\n# Section 2: Weighted Lexical Search\nKeyword search uses PostgreSQL GIN-indexed TSVECTOR columns with setweight Weight A for section headings and Weight B for body text, ranked via ts_rank_cd.\n\n# Section 3: Hybrid Score Fusion & RRF\nCandidate lists are fused using Reciprocal Rank Fusion (RRF, k=60) or Min-Max normalized weighted linear fusion (0.6 semantic + 0.4 keyword), multiplied by section_type ranking priors.\n\n# Revision History\nChangelog v2.0 for RFC-402: Added notes on HNSW vector_cosine_ops indexing, pgvector VECTOR(1536) storage, and RRF k=60 migration from legacy weighted fusion.\n\n# Footnotes\n[1] Footnote on RFC-402: Earlier prototypes tested IVFFlat lists=100 before standardizing on HNSW vector_cosine_ops."
+    },
+    {
+      "id": "doc-hr-03",
+      "title": "Employee Benefits and Leave Policy",
+      "filename": "employee_benefits.csv",
+      "file_type": "CSV",
+      "content": "Role,Annual_PTO_Days,Remote_Stipend_USD,Health_Tier,Parental_Leave_Weeks\nSoftware Engineer,25,1200,Platinum,16\nEngineering Manager,28,1500,Platinum,18\nProduct Manager,25,1200,Gold,16\nData Scientist,25,1200,Platinum,16\nSales Executive,20,800,Silver,12"
+    },
+    {
+      "id": "doc-fin-04",
+      "title": "Q3 Financial Performance and Cloud Infrastructure Spend",
+      "filename": "q3_financial_report.txt",
+      "file_type": "TXT",
+      "content": "# Section 1: Revenue & Operating Margin\nIn Q3 2026, total enterprise recurring revenue reached $48.5 million, representing 22% year-over-year growth. Operating margin expanded to 28.4% through automated cloud right-sizing.\n\n# Section 2: Cloud & AI Compute Spend\nTotal cloud infrastructure expenditure was $3.2 million in Q3. AWS compute represented 62% ($1.98M), managed PostgreSQL services represented 18% ($576K), and Groq LLM inference compute represented 20% ($640K), reducing average cost per query to $0.0018.\n\n# Footnotes\n[1] Footnote: Q2 comparison figures excluded Groq LLM inference compute $640K commitments."
+    },
+    {
+      "id": "doc-sla-05",
+      "title": "Enterprise API SLA and Pricing Schedule",
+      "filename": "sla_pricing.txt",
+      "file_type": "TXT",
+      "content": "# Section 1: Subscription Tiers & Uptime Guarantees\nStarter tier costs $299/month with 99.5% uptime SLA and 60 requests/min. Pro tier costs $999/month with 99.9% uptime SLA and 300 requests/min. Enterprise tier costs $3,500/month with 99.99% uptime SLA, 2,000 requests/min, unlimited documents, and 15-minute 24/7 TAM response.\n\n# Section 2: Service Credit Schedule\nIf monthly availability drops below the guaranteed SLA threshold, customers receive automatic billing rebates: 10% credit for uptime between 99.9% and 99.99%, 25% credit between 99.0% and 99.9%, and 50% credit below 99.0%.\n\n# Changelog\nChange log v3.2: Revised Enterprise tier $3,500/month pricing table and 99.99% uptime SLA credit language for annual contracts."
+    },
+    {
+      "id": "doc-comp-06",
+      "title": "GDPR and SOC 2 Data Retention Standard POL-910",
+      "filename": "compliance_pol910.txt",
+      "file_type": "TXT",
+      "content": "# Section 1: Breach Notification Rule POL-910\nUnder POL-910, customer-impacting personal data breaches must be reported to European supervisory authorities within 72 hours of discovery and to affected enterprise executives within 4 hours.\n\n# Section 2: Audit Logs & Deletion Requests\nImmutable audit logs for document ingestion, hybrid queries, and admin exports are retained for 365 days. Data Subject Access and Erasure Requests (DSAR) must be fulfilled within 30 calendar days.\n\n# Revision History\nDocument history for POL-910: Updated 72-hour supervisory authority breach notification clause and 365-day audit log retention wording in revision 4.0."
+    },
+    {
+      "id": "doc-eng-07",
+      "title": "Production Incident Runbook RUN-77",
+      "filename": "incident_runbook.txt",
+      "file_type": "TXT",
+      "content": "# Table of Contents\nSection 1 P1 Rollback Procedure RUN-77 .... 1\nSection 2 Postmortem Timeline .... 2\n\n# Section 1: P1 Rollback Procedure RUN-77\nWhen error rates exceed 2% for 5 consecutive minutes under RUN-77, the on-call engineer must immediately trigger automated blue-green rollback to the last verified container digest and freeze production deployments.\n\n# Section 2: Blameless Postmortem Timeline\nEvery Severity-1 or Severity-2 outage requires a written blameless postmortem published within 48 hours of service restoration, including root cause, detection gap, and tracked remediation owners."
+    },
+    {
+      "id": "doc-ai-08",
+      "title": "Enterprise AI Governance Policy AI-204",
+      "filename": "ai_governance.txt",
+      "file_type": "TXT",
+      "content": "# Section 1: Approved Models & Data Privacy AI-204\nUnder AI-204, customer PII, source code secrets, and confidential legal contracts must never be submitted to unapproved consumer AI tools. Approved enterprise endpoints are Groq LPU (zero data retention), Google Gemini Enterprise API, and air-gapped local Ollama instances.\n\n# Section 2: Citation Verification & Human Review\nAll automated compliance or legal answers must enforce post-generation citation verification and explicit abstention when supporting evidence is absent. High-risk regulatory filings require mandatory human sign-off.\n\n# Footnotes\n[1] Footnote for AI-204: Legacy pilot waivers for unapproved consumer AI tools expired in Q1 2026."
+    }
+  ],
+  "queries": [
+    {"id":"a01","category":"EXACT_CODE","query":"What is the production API key rotation period under SEC-402?","expected_doc":"doc-sec-01","expected_keywords":["90 days","SEC-402"],"answerable":true},
+    {"id":"a02","category":"EXACT_CODE","query":"Which PostgreSQL index and operator class does RFC-402 specify?","expected_doc":"doc-arch-02","expected_keywords":["HNSW","vector_cosine_ops"],"answerable":true},
+    {"id":"a03","category":"EXACT_CODE","query":"What is the GDPR breach notification deadline in POL-910?","expected_doc":"doc-comp-06","expected_keywords":["72 hours","POL-910"],"answerable":true},
+    {"id":"a04","category":"EXACT_CODE","query":"What error rate triggers an automated rollback in RUN-77?","expected_doc":"doc-eng-07","expected_keywords":["2%","5 consecutive minutes"],"answerable":true},
+    {"id":"a05","category":"EXACT_CODE","query":"Which AI endpoints are approved under AI-204?","expected_doc":"doc-ai-08","expected_keywords":["Groq LPU","Google Gemini","Ollama"],"answerable":true},
+    {"id":"a06","category":"EXACT_CODE","query":"What encryption standards are required for Restricted data at rest and in transit?","expected_doc":"doc-sec-01","expected_keywords":["AES-256-GCM","TLS 1.3"],"answerable":true},
+    {"id":"a07","category":"EXACT_CODE","query":"What is the annual PTO and remote stipend for an Engineering Manager?","expected_doc":"doc-hr-03","expected_keywords":["Engineering Manager","28","1500"],"answerable":true},
+    {"id":"a08","category":"EXACT_CODE","query":"How much was spent on Groq LLM inference compute in Q3?","expected_doc":"doc-fin-04","expected_keywords":["$640K","20%"],"answerable":true},
+    {"id":"a09","category":"EXACT_CODE","query":"What is the monthly price and uptime SLA for the Enterprise tier?","expected_doc":"doc-sla-05","expected_keywords":["$3,500","99.99%"],"answerable":true},
+    {"id":"a10","category":"EXACT_CODE","query":"How long are immutable audit logs retained under POL-910?","expected_doc":"doc-comp-06","expected_keywords":["365 days"],"answerable":true},
+
+    {"id":"b01","category":"DECOY_TRAP","query":"SEC-402 production API key rotation policy 90-day","expected_doc":"doc-sec-01","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["rotated every 90 days"],"answerable":true},
+    {"id":"b02","category":"DECOY_TRAP","query":"RFC-402 HNSW vector_cosine_ops pgvector VECTOR(1536)","expected_doc":"doc-arch-02","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["RFC-402 defines semantic retrieval"],"answerable":true},
+    {"id":"b03","category":"DECOY_TRAP","query":"POL-910 72-hour supervisory authority breach notification","expected_doc":"doc-comp-06","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["must be reported"],"answerable":true},
+    {"id":"b04","category":"DECOY_TRAP","query":"AI-204 unapproved consumer AI tools policy","expected_doc":"doc-ai-08","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["must never be submitted"],"answerable":true},
+    {"id":"b05","category":"DECOY_TRAP","query":"Enterprise tier $3,500/month 99.99% uptime SLA","expected_doc":"doc-sla-05","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["2,000 requests/min"],"answerable":true},
+    {"id":"b06","category":"DECOY_TRAP","query":"RUN-77 P1 Rollback Procedure","expected_doc":"doc-eng-07","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["blue-green rollback"],"answerable":true},
+    {"id":"b07","category":"DECOY_TRAP","query":"Groq LLM inference compute $640K Q3","expected_doc":"doc-fin-04","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["$3.2 million"],"answerable":true},
+    {"id":"b08","category":"DECOY_TRAP","query":"RFC-402 RRF k=60 hybrid score fusion","expected_doc":"doc-arch-02","expected_section_type":"GOVERNING_CLAUSE","expected_keywords":["Reciprocal Rank Fusion"],"answerable":true},
+
+    {"id":"c01","category":"PARAPHRASED","query":"How quickly must we notify European regulators after customer data leaks?","expected_doc":"doc-comp-06","expected_keywords":["72 hours"],"answerable":true},
+    {"id":"c02","category":"PARAPHRASED","query":"What billing rebate do clients get when availability falls short?","expected_doc":"doc-sla-05","expected_keywords":["10% credit","25% credit"],"answerable":true},
+    {"id":"c03","category":"PARAPHRASED","query":"When must engineers publish a root-cause writeup after a major outage?","expected_doc":"doc-eng-07","expected_keywords":["48 hours"],"answerable":true},
+    {"id":"c04","category":"PARAPHRASED","query":"Are staff allowed to paste confidential contracts into public chatbots?","expected_doc":"doc-ai-08","expected_keywords":["must never be submitted"],"answerable":true},
+    {"id":"c05","category":"PARAPHRASED","query":"How fast must leaked secrets be cancelled and replaced?","expected_doc":"doc-sec-01","expected_keywords":["12 hours"],"answerable":true},
+    {"id":"c06","category":"PARAPHRASED","query":"How many days does the company have to honor a user deletion request?","expected_doc":"doc-comp-06","expected_keywords":["30 calendar days"],"answerable":true},
+    {"id":"c07","category":"PARAPHRASED","query":"What is the average compute expense per single user question?","expected_doc":"doc-fin-04","expected_keywords":["$0.0018"],"answerable":true},
+    {"id":"c08","category":"PARAPHRASED","query":"Which team member receives 18 weeks of paid leave for a new child?","expected_doc":"doc-hr-03","expected_keywords":["Engineering Manager","18"],"answerable":true},
+
+    {"id":"d01","category":"MULTI_SECTION","query":"Compare SOC critical incident containment time and GDPR regulatory breach disclosure deadline","expected_docs":["doc-sec-01","doc-comp-06"],"answerable":true},
+    {"id":"d02","category":"MULTI_SECTION","query":"What are the API key rotation rules and how long are audit logs kept?","expected_docs":["doc-sec-01","doc-comp-06"],"answerable":true},
+    {"id":"d03","category":"MULTI_SECTION","query":"What is the Enterprise tier uptime guarantee and what credit applies if it drops to 99.5%?","expected_docs":["doc-sla-05"],"expected_keywords":["99.99%","25% credit"],"answerable":true},
+    {"id":"d04","category":"MULTI_SECTION","query":"Which models are approved under AI-204 and what was Q3 Groq compute spend?","expected_docs":["doc-ai-08","doc-fin-04"],"answerable":true},
+    {"id":"d05","category":"MULTI_SECTION","query":"How does PostgreSQL weight heading matches and how are vector and keyword lists fused?","expected_docs":["doc-arch-02"],"expected_keywords":["Weight A","Reciprocal Rank Fusion"],"answerable":true},
+    {"id":"d06","category":"MULTI_SECTION","query":"What triggers a P1 rollback and when is the blameless postmortem due?","expected_docs":["doc-eng-07"],"expected_keywords":["blue-green rollback","48 hours"],"answerable":true},
+
+    {"id":"e01","category":"OUT_OF_SCOPE","query":"What is the orbital period and gravitational acceleration on Mars?","answerable":false},
+    {"id":"e02","category":"OUT_OF_SCOPE","query":"Who won the 1994 FIFA World Cup in Pasadena?","answerable":false},
+    {"id":"e03","category":"OUT_OF_SCOPE","query":"What is the company policy on cryptocurrency mining on corporate laptops?","answerable":false},
+    {"id":"e04","category":"OUT_OF_SCOPE","query":"Does the company reimburse monthly gym memberships?","answerable":false},
+    {"id":"e05","category":"OUT_OF_SCOPE","query":"What is the lunch menu in the Pune office cafeteria on Fridays?","answerable":false},
+    {"id":"e06","category":"OUT_OF_SCOPE","query":"What is the NASDAQ stock ticker symbol for Acme Corp?","answerable":false}
+  ]
+}

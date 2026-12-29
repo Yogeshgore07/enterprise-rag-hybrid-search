@@ -102,10 +102,11 @@ Supports multi-format corporate documents (**PDF, DOCX, PPTX, XLSX, CSV, TXT**),
 
 ## 🚀 Key Features
 
-1. **Hybrid Retrieval (pgvector + TSVECTOR)**:
+1. **V2 Hybrid Retrieval (`pgvector` + Weighted `TSVECTOR` + RRF + Section-Type Priors)**:
    - **Semantic Search**: Vector cosine similarity using `pgvector` HNSW index on `VECTOR(1536)` embeddings.
-   - **Keyword Search**: Exact term and phrase matching with `tsvector`, `plainto_tsquery`, and `ts_rank_cd`.
-   - **Score Normalization & Fusion**: Weighted linear score merging with deduplication.
+   - **Weighted Keyword Search**: PostgreSQL GIN `TSVECTOR` with `setweight` (`'A'` for headings, `'B'` for body text) and `ts_rank_cd`.
+   - **Fusion & Section Priors**: Configurable **Reciprocal Rank Fusion (RRF, `k=60`)** or Min-Max weighted fusion, multiplied by `section_type` priors (`GOVERNING_CLAUSE=1.0`, `APPENDIX=0.85`, `FOOTNOTE=0.55`, `CHANGELOG=0.45`, `TOC=0.35`) so non-normative changelog/footnote entries cannot outrank governing clauses.
+   - **Query-Centered Snippets & Full-Chunk Conflict Detection**: Extracts 250-char snippets centered on matching query terms (`CitationVerificationService.extractQueryCenteredSnippet`) and detects hidden cross-chunk contradictions scoped strictly by `documentId` (`ConflictDetectionService`).
 2. **Section-Aware Recursive Chunking (up to 400 words)**:
    - Detects section headings (Markdown, numbered clauses, `Section`/`Chapter`, slide/sheet headers, ALL-CAPS headings) so chunks never bleed across distinct sections.
    - Enforces both a 400-word ceiling (`rag.chunking.max-words=400`) and configurable token size/overlap while preserving document titles, page/slide/sheet numbers, and headings.

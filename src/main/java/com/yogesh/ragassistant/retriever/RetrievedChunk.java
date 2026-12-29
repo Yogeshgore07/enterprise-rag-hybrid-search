@@ -32,4 +32,6 @@ public class RetrievedChunk {
     private Double hybridScore;
 
     private String snippet;
+
+    private String sectionType;
 }

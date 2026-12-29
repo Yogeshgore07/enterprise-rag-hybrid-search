@@ -85,6 +85,9 @@ public class RagProperties {
         private double vectorWeight = 0.6;
         private double keywordWeight = 0.4;
         private double minScoreThreshold = 0.10;
+        private String fusionStrategy = "weighted"; // "rrf" or "weighted"
+        private int rrfK = 60;
+        private boolean sectionPriorEnabled = true;
     }
 
     @Getter

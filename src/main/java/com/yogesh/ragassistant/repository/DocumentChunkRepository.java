@@ -24,6 +24,9 @@ public interface DocumentChunkRepository extends JpaRepository<DocumentChunk, UU
         Integer getChunkIndex();
         String getChunkText();
         Double getScore();
+        default String getSectionType() {
+            return "GOVERNING_CLAUSE";
+        }
     }
 
     /**
@@ -37,6 +40,7 @@ public interface DocumentChunkRepository extends JpaRepository<DocumentChunk, UU
                c.page_number AS pageNumber,
                c.chunk_index AS chunkIndex,
                c.chunk_text AS chunkText,
+               COALESCE(c.metadata->>'sectionType', 'GOVERNING_CLAUSE') AS sectionType,
                (1 - (c.embedding <=> CAST(:queryVector AS vector))) AS score
         FROM document_chunks c
         JOIN documents d ON c.document_id = d.id
@@ -62,6 +66,7 @@ public interface DocumentChunkRepository extends JpaRepository<DocumentChunk, UU
                c.page_number AS pageNumber,
                c.chunk_index AS chunkIndex,
                c.chunk_text AS chunkText,
+               COALESCE(c.metadata->>'sectionType', 'GOVERNING_CLAUSE') AS sectionType,
                ts_rank_cd(c.search_vector, plainto_tsquery('english', :queryText)) AS score
         FROM document_chunks c
         JOIN documents d ON c.document_id = d.id
