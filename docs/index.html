@@ -368,10 +368,10 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
     <div class="container">
       <div class="bench-header">
         <div>
-          <p class="eyebrow">V2 EVALUATION &amp; ADVERSARIAL ABLATION SUITE</p>
+          <p class="eyebrow">600-CASE SCALE BENCHMARK &amp; ADVERSARIAL ABLATION</p>
           <h2 class="serif-title section-title">Verified V2 Retrieval, Conflict &amp; Speed Benchmarks</h2>
           <p class="section-lead" style="margin-bottom:0;">
-            Measured across <strong>35 JUnit tests</strong>: <code>RagPipelineV2BenchmarkTest</code> (<strong>8 enterprise documents · 31 chunks · 38 adversarial queries</strong> covering exact codes, changelog/footnote/TOC decoy traps, paraphrased queries, multi-section synthesis, and abstention), <strong>132 paired citation cases</strong> (PR #1), and <strong>30 full-chunk conflict controls</strong>.
+            Measured across <strong>600 labeled scale queries</strong> (<code>RagPipelineScaleBenchmarkTest</code>: <strong>50 enterprise documents · 350 section-aware chunks</strong>), plus <strong>132 paired citation cases</strong> (PR #1), <strong>38 curated adversarial queries</strong>, and <strong>30 full-chunk conflict controls</strong> (<strong>36/36 JUnit tests passing</strong>).
           </p>
         </div>
         <a href="Enterprise_RAG_Benchmark_Report.pdf" download class="btn-terracotta btn-lg">
@@ -381,24 +381,24 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
 
       <div class="metric-quad">
         <div class="quad-cell">
-          <span class="quad-num"><span class="js-counter" data-target="12.5" data-decimals="1" data-suffix="%">12.5%</span> → <span class="js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span></span>
-          <h3 class="serif-sub">Decoy Trap Governing-Clause P@1</h3>
-          <p>Adding <code>section_type</code> ranking priors (<code>GOVERNING_CLAUSE</code> vs. <code>CHANGELOG</code> / <code>FOOTNOTE</code> / <code>TOC</code>) jumped decoy trap P@1 from 1/8 to 8/8 and MRR from 0.8846 → 1.0000.</p>
+          <span class="quad-num"><span class="js-counter" data-target="0.6875" data-decimals="4" data-suffix="">0.6875</span> → <span class="js-counter" data-target="0.8958" data-decimals="4" data-suffix="">0.8958</span></span>
+          <h3 class="serif-sub">Overall MRR Across 400 Ranked Queries</h3>
+          <p>Adding <code>section_type</code> priors lifted 150-case Decoy Trap P@1 from <strong>33.3% (50/150) → 66.7% (100/150)</strong> (2× gain) with <strong>150/150</strong> Exact Code P@1 and <strong>100/100</strong> Paraphrased P@1.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num"><span class="js-counter" data-target="25" data-decimals="0" data-suffix="/25">25/25</span> · <span class="js-counter" data-target="100.0" data-decimals="1" data-suffix="%">100.0%</span></span>
-          <h3 class="serif-sub">Query-Centered Snippet Visibility</h3>
-          <p>Replaced blind 250-char prefix truncation with query-centered span selection: late-chunk visibility rose from 9/25 (raw) &amp; 3/25 (parser-shaped) to 25/25.</p>
+          <span class="quad-num"><span class="js-counter" data-target="0" data-decimals="0" data-suffix="%">0%</span> → <span class="js-counter" data-target="100" data-decimals="0" data-suffix="%">100%</span></span>
+          <h3 class="serif-sub">Late-Chunk Snippet Visibility (100 Cases)</h3>
+          <p>When target clauses sit past character 250, blind prefix truncation surfaced <strong>0/100</strong> facts vs. <strong>100/100</strong> with <code>extractQueryCenteredSnippet</code>.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num"><span class="js-counter" data-target="20" data-decimals="0" data-suffix="/20">20/20</span> · <span class="js-counter" data-target="10" data-decimals="0" data-suffix="/10">10/10</span></span>
-          <h3 class="serif-sub">Full-Chunk Conflict &amp; Scope Isolation</h3>
-          <p><code>ConflictDetectionService</code> caught 20/20 hidden cross-chunk conflicts past char 250 and kept 10/10 same-title / different-<code>documentId</code> controls isolated (0% false positives).</p>
+          <span class="quad-num"><span class="js-counter" data-target="37" data-decimals="0" data-suffix="%">37%</span> → <span class="js-counter" data-target="99" data-decimals="0" data-suffix="%">99%</span></span>
+          <h3 class="serif-sub">Out-of-Scope Abstention (100 Cases)</h3>
+          <p>Naive rank-only RRF cutoffs blocked only <strong>37/100</strong> out-of-domain queries; adding a raw-score relevance floor lifted abstention to <strong>99/100</strong>, plus <strong>20/20</strong> hidden conflicts caught.</p>
         </div>
         <div class="quad-cell">
-          <span class="quad-num"><span class="js-counter" data-target="6" data-decimals="0" data-suffix="/6">6/6</span> · <span class="js-counter" data-target="1.10" data-decimals="2" data-suffix=" ms">1.10 ms</span></span>
-          <h3 class="serif-sub">Multi-Section R@5, Abstention &amp; CI Speed</h3>
-          <p>6/6 multi-section Recall@5, 6/6 out-of-scope abstention (raw-score gate on RRF), 10/10 exact codes, and 1.10 ms avg in-process CI latency (P95: 2 ms).</p>
+          <span class="quad-num"><span class="js-counter" data-target="2.91" data-decimals="2" data-suffix=" ms">2.91 ms</span> · P95 <span class="js-counter" data-target="4.04" data-decimals="2" data-suffix=" ms">4.04 ms</span></span>
+          <h3 class="serif-sub">In-Process Retrieval Speed (600 Queries)</h3>
+          <p>Measured across 350 section chunks: Avg <strong>2.91 ms</strong>, Median (P50) <strong>2.69 ms</strong>, P95 <strong>4.04 ms</strong>, P99 <strong>7.35 ms</strong>.</p>
         </div>
       </div>
 
