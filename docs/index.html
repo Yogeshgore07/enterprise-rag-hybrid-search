@@ -21,6 +21,7 @@
         <a href="#architecture">Architecture</a>
         <a href="#integrate">How to Use</a>
         <a href="#benchmarks">Benchmarks</a>
+        <a href="#releases">Releases</a>
         <a href="#sandbox">Sandbox</a>
       </nav>
       <div class="nav-actions">
@@ -448,6 +449,67 @@ spring.ai.openai.embedding.options.dimensions=1536</pre>
             </tr>
           </tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND 6B: RELEASES (v1.0 & v2.0 Changelog) -->
+  <section id="releases" class="band band-paper">
+    <div class="container">
+      <p class="eyebrow">RELEASE HISTORY · CHANGELOG</p>
+      <h2 class="serif-title section-title">Versions &amp; Architecture Evolution</h2>
+      <p class="section-lead">
+        Every release is backed by automated JUnit benchmarks, reproducible datasets, and live deployments.
+      </p>
+
+      <div class="release-grid">
+        <!-- V2.0 Release Card -->
+        <article class="release-card release-latest">
+          <div class="release-top">
+            <div class="release-badges">
+              <span class="release-tag release-tag-latest">v2.0 · LATEST</span>
+              <span class="release-commit">commit 72fd6f5</span>
+            </div>
+            <span class="release-status">35 / 35 JUnit Tests Passing</span>
+          </div>
+          <h3 class="serif-sub">V2 — Adversarial Hardening, RRF &amp; Conflict Verification</h3>
+          <ul class="release-list">
+            <li><strong>Section-Type Priors (<code>section_type</code> + <code>classifier_version</code>):</strong> Classifies <code>GOVERNING_CLAUSE</code> vs. <code>CHANGELOG</code> / <code>FOOTNOTE</code> / <code>TOC</code> on ingestion &amp; reindexing—boosting decoy-trap Governing-Clause P@1 from <strong>12.5% → 100.0%</strong> (MRR <strong>0.8846 → 1.0000</strong>).</li>
+            <li><strong>Reciprocal Rank Fusion (RRF, <code>k=60</code>) + <code>TSVECTOR</code> <code>setweight</code>:</strong> Weights heading matches (<code>'A'</code>) over body text (<code>'B'</code>) and adds a raw-score abstention floor on RRF (<strong>6/6 out-of-scope blocked</strong>).</li>
+            <li><strong>Query-Centered Snippets &amp; Full-Chunk Conflict Detection:</strong> Lifted late-chunk visibility past char 250 from <code>9/25</code> &amp; <code>3/25</code> to <strong>25/25</strong>, caught <strong>20/20</strong> hidden cross-chunk conflicts, and isolated <strong>10/10</strong> same-title / different-<code>documentId</code> controls.</li>
+            <li><strong>PDFBox Layout-Aware Heading Detection:</strong> Structurally detects larger/bold visual headings in messy PDFs without Markdown syntax.</li>
+            <li><strong>Community PR #1 + 38-Query Adversarial Suite:</strong> Merged 132 paired citation provenance vs. factual agreement controls (PR #1) alongside <code>RagPipelineV2BenchmarkTest</code> (8 docs · 31 chunks · 38 queries).</li>
+          </ul>
+          <div class="release-links">
+            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/commit/72fd6f5" target="_blank" rel="noopener" class="rel-link">Commit 72fd6f5 ↗</a>
+            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/pull/1" target="_blank" rel="noopener" class="rel-link">Merged PR #1 ↗</a>
+            <a href="Enterprise_RAG_Benchmark_Report.pdf" download class="rel-link rel-link-accent">V2 Benchmark PDF ↓</a>
+            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/blob/main/benchmark_report.md" target="_blank" rel="noopener" class="rel-link">Markdown Report ↗</a>
+          </div>
+        </article>
+
+        <!-- V1.0 Release Card -->
+        <article class="release-card">
+          <div class="release-top">
+            <div class="release-badges">
+              <span class="release-tag">v1.0 · FOUNDATION</span>
+              <span class="release-commit">commit 0834cc6</span>
+            </div>
+            <span class="release-status">Baseline Production Release</span>
+          </div>
+          <h3 class="serif-sub">V1 — Hybrid RAG Core, Split Spring AI &amp; Live Docs</h3>
+          <ul class="release-list">
+            <li><strong>Spring AI 1.0 Split Architecture:</strong> Independent OpenAI-compatible endpoints—<strong>Google Gemini (<code>gemini-embedding-001</code>, 1536d)</strong> for embeddings and <strong>Groq LPU (<code>llama-3.3-70b-versatile</code>)</strong> for chat, with local <strong>Ollama</strong> (<code>EmbeddingGemma</code> + <code>Qwen 2.5</code>) fallback.</li>
+            <li><strong>Multi-Format Ingestion &amp; 400-Word Section Chunking:</strong> Native PDF, DOCX, PPTX, XLSX, CSV, and TXT parsers with heading-preserving ≤400-word chunking (boosted V1 P@1 from <strong>62.5% → 100%</strong>, MRR <strong>0.8125 → 1.0000</strong>).</li>
+            <li><strong>PostgreSQL 16 Dual Indexing:</strong> <code>pgvector</code> HNSW cosine similarity + GIN <code>TSVECTOR</code> full-text search with Min-Max weighted fusion, RBAC tenant scoping, and Swagger OpenAPI 3 docs.</li>
+            <li><strong>Deployment &amp; Interactive Docs:</strong> Docker Compose stack, Render cloud deployment, GitHub Actions 14-min keep-alive workflow, and GitHub Pages editorial docs with 2-doc clause highlighter.</li>
+          </ul>
+          <div class="release-links">
+            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search/commit/0834cc6" target="_blank" rel="noopener" class="rel-link">Commit 0834cc6 ↗</a>
+            <a href="https://enterprise-rag-hybrid-search-1.onrender.com/" target="_blank" rel="noopener" class="rel-link js-render-link">Live Render App ↗</a>
+            <a href="https://github.com/Yogeshgore07/enterprise-rag-hybrid-search" target="_blank" rel="noopener" class="rel-link">Source Code ↗</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
