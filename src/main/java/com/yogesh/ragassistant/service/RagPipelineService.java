@@ -96,8 +96,8 @@ public class RagPipelineService {
         long llmDuration = System.currentTimeMillis() - llmStart;
         log.info("LLM [{}] generated answer in {} ms", llmService.getProviderName(), llmDuration);
 
-        // 6. Citation Verification and Snippet Extraction
-        List<CitationResponse> citations = citationVerificationService.verifyAndBuildCitations(answer, topChunks);
+        // 6. Citation Verification and Query-Centered Snippet Extraction
+        List<CitationResponse> citations = citationVerificationService.verifyAndBuildCitations(answer, topChunks, query);
 
         // 7. Persist Conversation & Citations in Database
         ChatHistory savedChat = chatHistoryService.saveChatRecord(

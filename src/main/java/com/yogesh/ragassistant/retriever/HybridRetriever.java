@@ -1,5 +1,6 @@
 package com.yogesh.ragassistant.retriever;
 
+import com.yogesh.ragassistant.citation.CitationVerificationService;
 import com.yogesh.ragassistant.config.RagProperties;
 import com.yogesh.ragassistant.repository.DocumentChunkRepository;
 import com.yogesh.ragassistant.util.VectorUtils;
@@ -100,7 +101,7 @@ public class HybridRetriever {
                     .semanticScore(res.getScore())
                     .keywordScore(0.0)
                     .hybridScore(normScore * vectorWeight)
-                    .snippet(createSnippet(res.getChunkText()))
+                    .snippet(createSnippet(res.getChunkText(), query))
                     .build();
 
             mergedMap.put(chunkId, chunk);
@@ -127,7 +128,7 @@ public class HybridRetriever {
                         .semanticScore(0.0)
                         .keywordScore(res.getScore())
                         .hybridScore(normScore * keywordWeight)
-                        .snippet(createSnippet(res.getChunkText()))
+                        .snippet(createSnippet(res.getChunkText(), query))
                         .build();
 
                 mergedMap.put(chunkId, chunk);
@@ -174,13 +175,8 @@ public class HybridRetriever {
         return normalized;
     }
 
-    private String createSnippet(String text) {
-        if (text == null) return "";
-        String trimmed = text.trim();
-        int maxSnippetLength = 250;
-        if (trimmed.length() <= maxSnippetLength) {
-            return trimmed;
-        }
-        return trimmed.substring(0, maxSnippetLength) + "...";
+    private String createSnippet(String text, String query) {
+        return CitationVerificationService.extractQueryCenteredSnippet(
+                text, query, CitationVerificationService.DEFAULT_SNIPPET_LENGTH);
     }
 }
